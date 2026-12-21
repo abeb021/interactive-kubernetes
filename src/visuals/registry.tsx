@@ -1,52 +1,40 @@
 import type { ComponentType } from 'react';
 import './visuals.css';
-import type { VisualProps as KitVisualProps } from './kit';
-import {
-  GitOpsVisual,
-  ObservabilityVisual,
-  PodAnatomyVisual,
-  ReconcileVisual,
-  RequestFlowVisual,
-  WorkflowVisual,
-} from './ArchitectureVisuals';
-import {
-  ConfigVisual,
-  LabelsVisual,
-  ProbesVisual,
-  ResourcesVisual,
-  RolloutVisual,
-  StatefulVisual,
-} from './WorkloadVisuals';
-import {
-  HaVisual,
-  IngressVisual,
-  NetworkVisual,
-  RbacVisual,
-  ServiceVisual,
-} from './NetworkSecurityVisuals';
+import { RequestFlowVisual } from './scenes/architecture';
 
-export interface VisualProps extends KitVisualProps {
+export interface VisualProps {
   step: number;
   total: number;
   accent: string;
 }
 
+function PendingVisual({ accent, step, total }: VisualProps) {
+  return (
+    <div className="v3-fallback" style={{ border: '1px solid var(--hair-strong)' }}>
+      <span className="anno">3D stage</span>
+      <p>
+        scene {step + 1}/{total}
+      </p>
+    </div>
+  );
+}
+
 export const VISUALS: Record<string, ComponentType<VisualProps>> = {
   'request-flow': RequestFlowVisual,
-  reconcile: ReconcileVisual,
-  'pod-anatomy': PodAnatomyVisual,
-  labels: LabelsVisual,
-  workflow: WorkflowVisual,
-  rollout: RolloutVisual,
-  service: ServiceVisual,
-  ingress: IngressVisual,
-  config: ConfigVisual,
-  probes: ProbesVisual,
-  resources: ResourcesVisual,
-  stateful: StatefulVisual,
-  network: NetworkVisual,
-  rbac: RbacVisual,
-  observability: ObservabilityVisual,
-  ha: HaVisual,
-  gitops: GitOpsVisual,
+  reconcile: PendingVisual,
+  'pod-anatomy': PendingVisual,
+  labels: PendingVisual,
+  workflow: PendingVisual,
+  rollout: PendingVisual,
+  service: PendingVisual,
+  ingress: PendingVisual,
+  config: PendingVisual,
+  probes: PendingVisual,
+  resources: PendingVisual,
+  stateful: PendingVisual,
+  network: PendingVisual,
+  rbac: PendingVisual,
+  observability: PendingVisual,
+  ha: PendingVisual,
+  gitops: PendingVisual,
 };

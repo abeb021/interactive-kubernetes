@@ -10,7 +10,7 @@ Built with Vite + React + TypeScript. No backend, no account — progress is sto
   - `L1 Foundations` — cluster anatomy, API objects, pods, selectors, declarative workflow
   - `L2 Operator` — deployments and rollouts, services, ingress, configuration, probes, scheduling, stateful workloads
   - `L3 Architect` — pod networking and policies, RBAC and admission, observability, high availability, GitOps and progressive delivery
-- **Step-through diagrams** for every lesson: prev/next/play/scrub, keyboard arrows, scene list, explanations, code samples with copy, key points and "under the hood" notes.
+- **Real 3D WebGL stages for every lesson**: each scene is an isometric Three.js / React Three Fiber stage with extruded servers, databases and pods, floor grid, pedestal pads, lighting, shadows and animated packet paths. Drag to orbit, reset the view, and step through choreography that moves, reveals and highlights real objects as the explanation advances — plus keyboard arrows and scene scrubbing.
 - **Checkpoints** after each lesson with immediate feedback and explanations; a correct answer marks the lesson complete.
 - **6 interactive labs**
   - Scheduler Lab — filter/score/bind pods across nodes with taints, labels and capacity
@@ -41,7 +41,7 @@ npm run preview
 src/
   components/   shell: cover, contents, lesson player, labs pages
   data/         levels + lesson content (types in src/data/types.ts)
-  visuals/      step-driven SVG diagrams (VISUALS registry)
+  visuals/      Three.js / R3F engine + 17 step-driven 3D scenes (VISUALS registry)
   labs/         interactive simulators (LABS registry)
   hooks/        hash routing, localStorage progress, accent
   styles.css    design tokens + layout + shared lab helpers

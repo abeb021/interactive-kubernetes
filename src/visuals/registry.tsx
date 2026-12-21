@@ -1,31 +1,30 @@
 import type { ComponentType } from 'react';
 import './visuals.css';
-import type { VisualProps as KitVisualProps } from './kit';
 import {
-  GitOpsVisual,
+  GitopsVisual,
   ObservabilityVisual,
-  PodAnatomyVisual,
   ReconcileVisual,
   RequestFlowVisual,
   WorkflowVisual,
-} from './ArchitectureVisuals';
+} from './scenes/architecture';
 import {
   ConfigVisual,
   LabelsVisual,
+  PodAnatomyVisual,
   ProbesVisual,
   ResourcesVisual,
   RolloutVisual,
   StatefulVisual,
-} from './WorkloadVisuals';
+} from './scenes/workloads';
 import {
   HaVisual,
   IngressVisual,
   NetworkVisual,
   RbacVisual,
   ServiceVisual,
-} from './NetworkSecurityVisuals';
+} from './scenes/network';
 
-export interface VisualProps extends KitVisualProps {
+export interface VisualProps {
   step: number;
   total: number;
   accent: string;
@@ -48,5 +47,5 @@ export const VISUALS: Record<string, ComponentType<VisualProps>> = {
   rbac: RbacVisual,
   observability: ObservabilityVisual,
   ha: HaVisual,
-  gitops: GitOpsVisual,
+  gitops: GitopsVisual,
 };

@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import { BOOK } from './book';
 import { ContentsSheet } from './components/ContentsSheet';
 import { Home } from './components/Home';
-import { LabPage, LabsPage } from './components/Labs';
 import { Topbar } from './components/Topbar';
 import { LESSONS, LEVELS } from './data';
 import { LABS } from './labs/registry';
@@ -13,6 +12,12 @@ import { useProgress } from './hooks/useProgress';
 
 const LessonPlayer = lazy(() =>
   import('./components/LessonPlayer').then((module) => ({ default: module.LessonPlayer })),
+);
+const LabsPage = lazy(() =>
+  import('./components/Labs').then((module) => ({ default: module.LabsPage })),
+);
+const LabPage = lazy(() =>
+  import('./components/Labs').then((module) => ({ default: module.LabPage })),
 );
 
 const orderedLessons = [...LESSONS].sort((a, b) => a.order - b.order);

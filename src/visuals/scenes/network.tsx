@@ -266,7 +266,7 @@ export function IngressVisual({ step, total, accent }: VisualProps) {
       ]}
       camera={CAMERA}
     >
-      <FloorFrame center={[0.1, 0.25]} size={[9.0, 7.4]} />
+      <FloorFrame center={[0.4, 0.15]} size={[10.6, 8.4]} />
 
       {/* client */}
       <Machine
@@ -361,21 +361,21 @@ export function IngressVisual({ step, total, accent }: VisualProps) {
 
       {/* Services */}
       <HexNode
-        pos={[1.9, 0, -1.2]}
+        pos={[0.4, 0, -1.4]}
         radius={0.7}
         height={0.56}
         label="api svc"
-        sub="ClusterIP"
+        sub="L4"
         tone="blue"
         labelTone={apiActive ? 'accent' : 'default'}
         active={apiActive}
       />
       <HexNode
-        pos={[2.2, 0, 1.3]}
+        pos={[1.4, 0, 0.8]}
         radius={0.7}
         height={0.56}
         label="web svc"
-        sub="ClusterIP"
+        sub="L4"
         tone="blue"
         labelTone={webActive ? 'accent' : 'default'}
         active={webActive}
@@ -383,21 +383,21 @@ export function IngressVisual({ step, total, accent }: VisualProps) {
 
       {/* pods */}
       <PodNode
-        pos={[3.3, 0, -1.6]}
+        pos={[3.6, 0, -2.4]}
         label="api-a"
         sub="10.0.1.7"
         status={apiActive ? 'active' : 'ok'}
         active={apiActive}
       />
       <PodNode
-        pos={[3.45, 0, 0.5]}
+        pos={[3.8, 0, 0.0]}
         label="web-a"
         sub="10.0.2.4"
         status={webActive ? 'active' : 'ok'}
         active={webActive}
       />
       <PodNode
-        pos={[3.7, 0, 1.9]}
+        pos={[4.3, 0, 2.4]}
         label="web-b"
         sub={s === 2 ? 'unready' : '10.0.2.9'}
         status={s === 2 ? 'bad' : webBActive ? 'active' : 'ok'}
@@ -422,8 +422,8 @@ export function IngressVisual({ step, total, accent }: VisualProps) {
 
       {/* proxy → Services */}
       <Wire
-        from={[0.52, 0.5, -0.21]}
-        to={[1.33, 0.5, -0.79]}
+        from={[-0.05, 0.5, -0.12]}
+        to={[0.15, 0.5, -1.12]}
         active={apiActive}
         packets={1}
         speed={0.58}
@@ -431,8 +431,8 @@ export function IngressVisual({ step, total, accent }: VisualProps) {
         color="#555555"
       />
       <Wire
-        from={[0.61, 0.5, 0.64]}
-        to={[1.55, 0.5, 1.03]}
+        from={[0.26, 0.5, 0.43]}
+        to={[0.94, 0.5, 0.68]}
         active={webActive}
         packets={1}
         speed={0.58}
@@ -445,30 +445,30 @@ export function IngressVisual({ step, total, accent }: VisualProps) {
 
       {/* Services → pods */}
       <Wire
-        from={[2.57, 0.48, -1.39]}
-        to={[2.92, 0.5, -1.51]}
+        from={[0.86, 0.5, -1.55]}
+        to={[3.22, 0.5, -2.25]}
         active={apiActive}
         packets={1}
         speed={0.62}
-        bend={0.16}
+        bend={0.18}
         color="#555555"
       />
       <Wire
-        from={[2.79, 0.48, 0.92]}
-        to={[3.07, 0.5, 0.75]}
+        from={[1.84, 0.5, 0.69]}
+        to={[3.62, 0.5, 0.3]}
         active={webActive}
         packets={1}
         speed={0.62}
-        bend={0.14}
+        bend={0.16}
         color="#555555"
       />
       <Wire
-        from={[2.85, 0.46, 1.56]}
-        to={[3.3, 0.5, 1.66]}
+        from={[1.8, 0.48, 1.05]}
+        to={[4.12, 0.5, 2.16]}
         active={webBActive}
         packets={1}
         speed={0.62}
-        bend={0.16}
+        bend={0.2}
         color="#555555"
         visible={s !== 3}
       />
@@ -561,7 +561,7 @@ export function NetworkVisual({ step, total, accent }: VisualProps) {
         active={s === 0 || s === 1 || s === 2 || s === 3 || s === 4}
       />
       <PodNode
-        pos={[-0.95, 0.12, 1.15]}
+        pos={[-0.5, 0.12, 0.9]}
         label="api"
         sub="10.244.1.8"
         status={s === 3 || s === 4 || s === 5 ? 'active' : 'ok'}
@@ -673,7 +673,7 @@ export function NetworkVisual({ step, total, accent }: VisualProps) {
       {/* same-node pod path */}
       <Wire
         from={[-2.42, 0.5, 2.0]}
-        to={[-1.32, 0.5, 1.34]}
+        to={[-0.9, 0.5, 0.94]}
         active={s === 0 || s === 1 || s === 4}
         packets={1}
         speed={0.62}
@@ -728,9 +728,6 @@ export function NetworkVisual({ step, total, accent }: VisualProps) {
         speed={0.6}
         bend={0.3}
         color="#555555"
-        label={s === 2 ? '10.96.0.20' : undefined}
-        labelAt={0.5}
-        labelTone="ok"
         visible={s === 2}
       />
 
@@ -750,7 +747,7 @@ export function NetworkVisual({ step, total, accent }: VisualProps) {
       />
       <Wire
         from={[1.77, 0.5, 2.65]}
-        to={[-0.6, 0.5, 1.34]}
+        to={[-0.15, 0.5, 0.92]}
         active={s === 3}
         packets={1}
         speed={0.55}
@@ -765,7 +762,7 @@ export function NetworkVisual({ step, total, accent }: VisualProps) {
       {/* denied flow under isolation */}
       <Wire
         from={[0.34, 0.5, -0.39]}
-        to={[-0.69, 0.5, 0.84]}
+        to={[-0.22, 0.5, 0.6]}
         active={false}
         packets={0}
         bend={0.35}
@@ -778,7 +775,7 @@ export function NetworkVisual({ step, total, accent }: VisualProps) {
 
       {/* allowed egress api → db */}
       <Wire
-        from={[-0.66, 0.5, 0.88]}
+        from={[-0.2, 0.5, 0.62]}
         to={[2.31, 0.5, -1.88]}
         active={s === 4 || s === 5}
         packets={1}
@@ -790,7 +787,7 @@ export function NetworkVisual({ step, total, accent }: VisualProps) {
 
       {/* DNS allowed under egress policy */}
       <Wire
-        from={[-0.56, 0.5, 1.24]}
+        from={[-0.1, 0.5, 1.0]}
         to={[0.3, 0.5, 1.44]}
         active={s === 5}
         packets={1}
@@ -805,7 +802,7 @@ export function NetworkVisual({ step, total, accent }: VisualProps) {
 
       {/* egress to gateway */}
       <Wire
-        from={[-0.55, 0.5, 1.09]}
+        from={[-0.05, 0.5, 0.92]}
         to={[2.78, 0.5, 0.61]}
         active={s === 5}
         packets={1}

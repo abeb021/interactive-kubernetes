@@ -1,0 +1,68 @@
+/* Scoped styles for step-driven study diagrams (all selectors under .kv) */
+.kv {
+  width: 100%;
+  min-width: 0;
+  font-family: var(--font-mono);
+  color: var(--weak);
+}
+.kv-canvas {
+  width: 100%;
+  min-width: 0;
+}
+.kv-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.kv-t {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  user-select: none;
+  transition: opacity 0.25s, fill 0.25s;
+}
+.kv-box {
+  transition: stroke 0.25s, stroke-width 0.25s, fill 0.25s;
+}
+.kv-wire {
+  transition: stroke 0.25s, stroke-width 0.25s, opacity 0.25s;
+}
+.kv-g {
+  transition: opacity 0.25s;
+}
+.kv-caption {
+  align-items: center;
+  padding-top: 8px;
+  border-top: 1px solid var(--hair);
+  gap: 6px 14px;
+}
+.kv-stage-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 9px;
+  min-width: 0;
+}
+.kv-stage-tag {
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.kv-stage-text {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.kv-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding-bottom: 2px;
+}
+.kv-pip {
+  display: block;
+  width: 14px;
+  height: 3px;
+  border: 1px solid var(--hair-strong);
+  transition: background 0.25s, border-color 0.25s, opacity 0.25s;
+}

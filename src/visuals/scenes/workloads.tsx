@@ -108,7 +108,7 @@ export function PodAnatomyVisual({ step, total, accent }: VisualProps) {
       <Label
         pos={[-0.35, 1.54, 0.25]}
         text="pause"
-        sub={s === 1 ? 'holds netns' : 'sandbox'}
+        sub={s === 1 ? 'netns' : 'sandbox'}
         tone={s === 1 ? 'accent' : 'default'}
         visible={pauseVisible}
       />
@@ -140,7 +140,7 @@ export function PodAnatomyVisual({ step, total, accent }: VisualProps) {
       <Label
         pos={[1.35, 1.98, -0.75]}
         text="nginx"
-        sub={s === 4 ? 'logs · exec' : 'app :80'}
+        sub={s === 4 ? 'logs/exec' : ':80'}
         tone={s === 0 || s === 4 ? 'accent' : s >= 2 ? 'ok' : 'default'}
       />
       <MiniLabel
@@ -171,8 +171,8 @@ export function PodAnatomyVisual({ step, total, accent }: VisualProps) {
       </Block>
       <Label
         pos={[1.55, 1.78, 1.55]}
-        text="init-content"
-        sub={s === 3 ? 'runs first' : 'completed'}
+        text="init"
+        sub={s === 3 ? 'runs first' : 'done'}
         tone={s === 3 ? 'accent' : 'muted'}
         visible={initVisible}
       />
@@ -198,7 +198,7 @@ export function PodAnatomyVisual({ step, total, accent }: VisualProps) {
       <Label
         pos={[-2.25, 1.86, -0.85]}
         text="sidecar"
-        sub="proxy · logs"
+        sub="proxy"
         tone={s === 3 ? 'accent' : 'default'}
         visible={sidecarVisible}
       />
@@ -219,7 +219,7 @@ export function PodAnatomyVisual({ step, total, accent }: VisualProps) {
       <Label
         pos={[-2.2, 1.04, 1.5]}
         text="emptyDir"
-        sub="shared volume"
+        sub="shared"
         tone={s === 4 ? 'accent' : 'ok'}
       />
 
@@ -280,7 +280,7 @@ export function PodAnatomyVisual({ step, total, accent }: VisualProps) {
         speed={0.55}
         bend={0.34}
         visible={s === 3}
-        label={s === 3 ? 'init then app' : undefined}
+        label={s === 3 ? 'init → app' : undefined}
         labelTone="accent"
       />
 
@@ -322,21 +322,21 @@ export function LabelsVisual({ step, total, accent }: VisualProps) {
   }[] = [
     {
       name: 'web-a',
-      pos: [-2.6, 0, -0.8] as V3,
+      pos: [-3.35, 0, -0.95] as V3,
       chips: ['app=web', 'env=prod'],
       active: s === 0 || s === 1 || s === 2 || s === 4,
       chipTone: s === 0 || s === 1 || s === 2 || s === 4 ? 'accent' : 'default',
     },
     {
       name: 'web-b',
-      pos: [-0.5, 0, -1.0] as V3,
+      pos: [-0.65, 0, -2.75] as V3,
       chips: ['app=web', 'env=staging'],
       active: s === 1 || s === 2 || s === 4,
       chipTone: s === 1 || s === 2 || s === 4 ? 'accent' : 'default',
     },
     {
       name: 'api-c',
-      pos: [-2.4, 0, 1.35] as V3,
+      pos: [-3.35, 0, 1.75] as V3,
       chips: ['app=api', 'env=prod'],
       active: false,
       chipTone: s === 1 || s === 2 || s === 4 ? 'muted' : 'default',
@@ -357,14 +357,14 @@ export function LabelsVisual({ step, total, accent }: VisualProps) {
       camera={{ pos: [10.4, 9.4, 10.4], target: [0.2, 0.45, 0], zoom: 48 }}
     >
       <FloorFrame
-        center={[-0.9, 0.3]}
-        size={[5.8, 4.6]}
+        center={[-1.0, 0.15]}
+        size={[6.9, 5.8]}
         label="ns/default"
         active={s === 3 || s === 4}
       />
       <FloorFrame
-        center={[3.15, -1.7]}
-        size={[2.5, 2.8]}
+        center={[3.1, -1.9]}
+        size={[2.7, 3.1]}
         label="ns/staging"
         active={s === 3 || s === 4}
       />
@@ -391,14 +391,14 @@ export function LabelsVisual({ step, total, accent }: VisualProps) {
             pos={[pod.pos[0], 2.14, pod.pos[2]]}
             text={pod.chips[1]}
             tone={s === 3 ? 'muted' : pod.chipTone}
-            visible={s !== 3 && s <= 1}
+            visible={s !== 3 && s === 0}
           />
         </group>
       ))}
 
       {/* staging namespace pod with identical labels */}
       <PodNode
-        pos={[3.1, 0, -1.9]}
+        pos={[3.1, 0, -2.15]}
         size={[0.68, 0.62, 0.68]}
         label="web-s"
         active={false}
@@ -409,16 +409,16 @@ export function LabelsVisual({ step, total, accent }: VisualProps) {
         labelVisible={s !== 3}
       />
       <MiniLabel
-        pos={[3.1, 1.68, -1.9]}
+        pos={[3.1, 1.68, -2.15]}
         text="app=web"
         tone={s === 3 ? 'muted' : s === 4 ? 'warn' : s === 1 || s === 2 ? 'muted' : 'default'}
         visible={s !== 3}
       />
       <MiniLabel
-        pos={[3.1, 2.14, -1.9]}
+        pos={[3.1, 2.14, -2.15]}
         text="env=prod"
         tone={s === 3 ? 'muted' : s === 4 ? 'warn' : s === 1 || s === 2 ? 'muted' : 'default'}
-        visible={s !== 3 && s <= 1}
+        visible={s !== 3 && s === 0}
       />
 
       {/* selector filter */}
@@ -435,7 +435,7 @@ export function LabelsVisual({ step, total, accent }: VisualProps) {
       />
       <Wire
         from={[3.35, 0.55, 1.45]}
-        to={[-2.2, 0.78, -0.55]}
+        to={[-2.95, 0.78, -0.7]}
         active={s === 1}
         color="#555555"
         packets={1}
@@ -447,7 +447,7 @@ export function LabelsVisual({ step, total, accent }: VisualProps) {
       />
       <Wire
         from={[3.35, 0.55, 1.55]}
-        to={[-0.2, 0.78, -0.75]}
+        to={[-0.35, 0.78, -2.4]}
         active={s === 1}
         color="#555555"
         packets={1}
@@ -458,7 +458,7 @@ export function LabelsVisual({ step, total, accent }: VisualProps) {
 
       {/* Service consuming selector */}
       <HexNode
-        pos={[0.9, 0, 0.9]}
+        pos={[0.8, 0, 0.5]}
         radius={0.62}
         height={0.56}
         label="svc/web"
@@ -469,8 +469,8 @@ export function LabelsVisual({ step, total, accent }: VisualProps) {
         labelTone={s === 2 || s === 4 ? 'ok' : 'default'}
       />
       <Wire
-        from={[0.5, 0.6, 0.6]}
-        to={[-2.2, 0.8, -0.55]}
+        from={[0.4, 0.6, 0.25]}
+        to={[-2.95, 0.8, -0.7]}
         active={s === 2 || s === 4}
         color="#555555"
         packets={1}
@@ -481,8 +481,8 @@ export function LabelsVisual({ step, total, accent }: VisualProps) {
         labelTone="ok"
       />
       <Wire
-        from={[0.55, 0.6, 0.8]}
-        to={[-0.2, 0.8, -0.75]}
+        from={[0.5, 0.6, 0.35]}
+        to={[-0.35, 0.8, -2.4]}
         active={s === 2 || s === 4}
         color="#555555"
         packets={1}
@@ -491,8 +491,8 @@ export function LabelsVisual({ step, total, accent }: VisualProps) {
         visible={s === 2 || s === 4}
       />
       <Wire
-        from={[1.3, 0.5, 0.7]}
-        to={[2.85, 0.75, -1.55]}
+        from={[1.15, 0.5, 0.2]}
+        to={[2.85, 0.75, -1.8]}
         active={false}
         color={COLORS.bad}
         packets={0}
@@ -502,8 +502,8 @@ export function LabelsVisual({ step, total, accent }: VisualProps) {
         labelTone="bad"
       />
       <Wire
-        from={[2.75, 0.82, -1.65]}
-        to={[-2.2, 0.82, -0.65]}
+        from={[2.75, 0.82, -1.9]}
+        to={[-2.95, 0.82, -0.85]}
         active={s === 4}
         color={COLORS.blue}
         packets={1}
@@ -516,17 +516,17 @@ export function LabelsVisual({ step, total, accent }: VisualProps) {
 
       {/* ReplicaSet consuming selector */}
       <Machine
-        pos={[1.2, 0, -1.2]}
+        pos={[1.5, 0, -1.25]}
         size={[1.15, 0.7, 0.92]}
         label="rs/web"
-        sub="selector app=web"
+        sub="app=web"
         active={s === 2}
         visible={s === 2}
         status={s === 2 ? 'active' : 'idle'}
       />
       <Wire
-        from={[0.75, 0.55, -1.05]}
-        to={[-2.15, 0.78, -0.6]}
+        from={[1.0, 0.55, -1.1]}
+        to={[-2.9, 0.78, -0.75]}
         active={s === 2}
         color="#555555"
         packets={1}
@@ -535,8 +535,8 @@ export function LabelsVisual({ step, total, accent }: VisualProps) {
         visible={s === 2}
       />
       <Wire
-        from={[0.8, 0.5, -1.0]}
-        to={[-0.15, 0.78, -0.8]}
+        from={[1.0, 0.5, -1.05]}
+        to={[-0.3, 0.78, -2.45]}
         active={s === 2}
         color="#555555"
         packets={1}
@@ -547,7 +547,7 @@ export function LabelsVisual({ step, total, accent }: VisualProps) {
 
       {/* namespace quota */}
       <Machine
-        pos={[0.9, 0, 0.9]}
+        pos={[0.8, 0, 0.5]}
         size={[1.15, 0.75, 0.95]}
         label="quota"
         sub="6 / 10 CPU"
@@ -1329,7 +1329,7 @@ export function ResourcesVisual({ step, total, accent }: VisualProps) {
       <Zone
         pos={[-0.4, -0.12, 0.35]}
         size={[5.1, 4.0]}
-        label={s >= 3 && s <= 4 ? 'node-1 · zone-a' : 'node-1'}
+        label={s === 2 ? undefined : s >= 3 && s <= 4 ? 'node-1 · zone-a' : 'node-1'}
         active={s === 2 || s === 3 || s === 5}
       />
       <Zone
@@ -1354,7 +1354,7 @@ export function ResourcesVisual({ step, total, accent }: VisualProps) {
         activeTone="accent"
       />
       <MiniLabel
-        pos={[-2.55, 0.7, -1.15]}
+        pos={[-2.85, 0.95, -1.15]}
         text={`CPU ${cpuUsed}/4`}
         tone={cpuUsed === 4 ? 'warn' : 'accent'}
       />
@@ -1371,7 +1371,7 @@ export function ResourcesVisual({ step, total, accent }: VisualProps) {
         activeTone="ok"
       />
       <MiniLabel
-        pos={[-1.35, 0.7, 0.15]}
+        pos={[-0.9, 0.95, 0.15]}
         text={`MEM ${memUsed * 2}/8Gi`}
         tone="ok"
       />
@@ -1388,7 +1388,7 @@ export function ResourcesVisual({ step, total, accent }: VisualProps) {
 
       {/* step 0: requests vs limits, throttled CPU + OOMKilled memory */}
       <PodNode
-        pos={[0.85, 0, 0.1]}
+        pos={[1.1, 0, -0.2]}
         label="api"
         sub={s === 0 ? 'CPU throttled' : s === 1 ? 'Burstable' : s === 2 ? '2 CPU' : s === 3 ? 'zone-a' : 'running'}
         active={s === 0 || s === 3}
@@ -1421,7 +1421,7 @@ export function ResourcesVisual({ step, total, accent }: VisualProps) {
 
       {/* step 1: QoS classes */}
       <PodNode
-        pos={[0.1, 0, 1.4]}
+        pos={[-0.8, 0, 1.8]}
         label="db"
         sub={s === 1 ? 'Guaranteed' : s === 2 ? '1 CPU' : 'running'}
         visible={s === 1 || s === 2}
@@ -1450,7 +1450,7 @@ export function ResourcesVisual({ step, total, accent }: VisualProps) {
 
       {/* step 2: cache fills the node, web stays Pending */}
       <PodNode
-        pos={[1.75, 0, 1.45]}
+        pos={[1.9, 0, 1.8]}
         label="cache"
         sub="1 CPU"
         visible={s === 2}
@@ -1475,8 +1475,9 @@ export function ResourcesVisual({ step, total, accent }: VisualProps) {
         packets={1}
         speed={0.55}
         visible={s === 2}
-        label={s === 2 ? 'Insufficient cpu' : undefined}
+        label={s === 2 ? 'insufficient cpu' : undefined}
         labelTone="bad"
+        labelAt={0.4}
       />
 
       {/* step 3: spread across zones */}
@@ -1517,7 +1518,7 @@ export function ResourcesVisual({ step, total, accent }: VisualProps) {
 
       {/* step 5: preemption */}
       <PodNode
-        pos={[0.85, 0, 0.1]}
+        pos={[1.1, 0, -0.2]}
         label="critical"
         sub="priority 1M"
         visible={s === 5}
@@ -1528,7 +1529,7 @@ export function ResourcesVisual({ step, total, accent }: VisualProps) {
       />
       <Wire
         from={[-2.85, 0.78, -0.95]}
-        to={[-0.2, 0.6, 0.2]}
+        to={[0.4, 0.6, -0.1]}
         via={[-2.0, 1.55, -0.5]}
         active={s === 5}
         color="#555555"
@@ -1638,8 +1639,8 @@ export function StatefulVisual({ step, total, accent }: VisualProps) {
   const pods: { name: string; pos: V3; sub: string; status: PodStatus; active: boolean; visible: boolean; pvc: 'ok' | 'warn' | 'bad' }[] = [
     {
       name: 'db-0',
-      pos: [-2.0, 0, 1.3],
-      sub: s === 1 ? 'ready · dns' : s === 2 ? 'bound 20Gi' : 'pvc data-db-0',
+      pos: [-3.2, 0, 1.9],
+      sub: s === 1 ? 'ready' : s === 2 ? '20Gi' : 'data-db-0',
       status: 'ok',
       active: s === 0 || s === 1 || s === 3 || s === 4,
       visible: true,
@@ -1647,8 +1648,8 @@ export function StatefulVisual({ step, total, accent }: VisualProps) {
     },
     {
       name: 'db-1',
-      pos: [-0.1, 0, 0.55],
-      sub: s === 1 ? 'ready' : s === 2 ? 'bound 20Gi' : s === 4 ? 'pvc pending' : 'pvc data-db-1',
+      pos: [-0.3, 0, 0.6],
+      sub: s === 1 ? 'ready' : s === 2 ? '20Gi' : s === 4 ? 'pending' : 'data-db-1',
       status: s === 4 ? 'warn' : 'ok',
       active: s === 0 || s === 1 || s === 3,
       visible: true,
@@ -1656,8 +1657,8 @@ export function StatefulVisual({ step, total, accent }: VisualProps) {
     },
     {
       name: 'db-2',
-      pos: [1.8, 0, -0.2],
-      sub: s === 1 ? 'starting' : s === 2 ? 'bound 20Gi' : 'pvc data-db-2',
+      pos: [2.8, 0, -0.7],
+      sub: s === 1 ? 'starting' : s === 2 ? '20Gi' : 'data-db-2',
       status: s === 1 ? 'warn' : 'ok',
       active: s === 0 || s === 3,
       visible: s !== 4,
@@ -1666,9 +1667,9 @@ export function StatefulVisual({ step, total, accent }: VisualProps) {
   ];
 
   const pvPositions: V3[] = [
-    [-2.2, 0, -2.2],
-    [0.4, 0, -2.4],
-    [2.3, 0, -2.3],
+    [-3.6, 0, -1.8],
+    [-0.2, 0, -3.0],
+    [3.4, 0, -2.8],
   ];
   const pvVisible = s === 2 || s === 4;
   const pvSubs = [
@@ -1690,31 +1691,31 @@ export function StatefulVisual({ step, total, accent }: VisualProps) {
         { label: 'PVC / PV', tone: 'blue' },
         { label: 'headless DNS', tone: 'ok' },
       ]}
-      camera={{ pos: [10.4, 9.4, 10.4], target: [0.15, 0.5, -0.1], zoom: 47 }}
+      camera={{ pos: [10.4, 9.4, 10.4], target: [0.1, 0.5, -0.2], zoom: 46 }}
     >
       <FloorFrame
-        center={[-0.1, 0.2]}
-        size={[6.7, 4.1]}
+        center={[-0.2, -0.2]}
+        size={[9.0, 6.4]}
         label="ns/default"
         active={s === 0 || s === 1 || s === 2}
       />
 
       <Machine
-        pos={[-3.55, 0, 0.5]}
+        pos={[-3.9, 0, 0.3]}
         size={[1.35, 0.88, 1.1]}
         label="statefulset"
-        sub={s === 3 ? 'ordered · state' : 'db'}
+        sub={s === 3 ? 'ordered' : 'db'}
         active={s === 0 || s === 3 || s === 4}
         status={s === 4 ? 'warn' : s === 0 || s === 3 ? 'active' : 'ok'}
         tone={s === 4 ? 'warn' : 'default'}
       />
 
       <HexNode
-        pos={[0.3, 0, -1.25]}
+        pos={[-1.6, 0, -1.4]}
         radius={0.58}
         height={0.52}
         label="headless svc"
-        sub="clusterIP: None"
+        sub="None"
         active={s === 1}
         tone="ok"
         labelTone={s === 1 ? 'accent' : 'ok'}
@@ -1738,7 +1739,7 @@ export function StatefulVisual({ step, total, accent }: VisualProps) {
       {pods.map((pod, i) => (
         <Wire
           key={`own-${pod.name}`}
-          from={[-2.75, 0.78, 0.5]}
+          from={[-3.1, 0.78, 0.3]}
           to={[pod.pos[0], 0.85, pod.pos[2]]}
           active={s === 0}
           color="#555555"
@@ -1755,7 +1756,7 @@ export function StatefulVisual({ step, total, accent }: VisualProps) {
       {pods.map((pod, i) => (
         <Wire
           key={`dns-${pod.name}`}
-          from={[0.3, 0.55, -1.25]}
+          from={[-1.6, 0.55, -1.4]}
           to={[pod.pos[0], 1.35, pod.pos[2]]}
           active={s === 1 && pod.visible}
           color="#555555"
@@ -1799,24 +1800,20 @@ export function StatefulVisual({ step, total, accent }: VisualProps) {
           bend={0.45}
           visible={pvWiresVisible[i] && pod.visible}
           label={
-            i === 0 && s === 2
-              ? 'bound'
-              : i === 1 && s === 4
-                ? 'Pending'
-                : undefined
+            i === 1 && s === 4 ? 'Pending' : undefined
           }
           labelTone={i === 1 && s === 4 ? 'bad' : 'accent'}
         />
       ))}
 
       <MiniLabel
-        pos={[0.4, 1.66, -2.4]}
+        pos={[-0.2, 1.66, -3.0]}
         text="sc fast-ssd"
         tone="default"
         visible={s === 2}
       />
       <MiniLabel
-        pos={[2.3, 1.66, -2.3]}
+        pos={[3.4, 1.66, -2.8]}
         text="RWO · Retain"
         tone="warn"
         visible={s === 4}
@@ -1824,7 +1821,7 @@ export function StatefulVisual({ step, total, accent }: VisualProps) {
 
       {/* workload controller comparison */}
       <SlabStack
-        pos={[1.3, 0, 1.8]}
+        pos={[2.0, 0, 2.9]}
         slabSize={[1.35, 0.14, 0.72]}
         gap={0.42}
         visible={s === 3}

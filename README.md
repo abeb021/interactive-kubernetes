@@ -1,6 +1,8 @@
 # Interactive Kubernetes Study Book
 
-A browser-based study book for Kubernetes: concepts are split by **level** and **topic**, every lesson is a short step-through diagram with a checkpoint, and each mechanism has a live simulator you can break and replay.
+**Live:** https://abeb021.github.io/interactive-kubernetes/ — also linked from https://abeb.tech/study/kubernetes/.
+
+A browser-based study book for Kubernetes: concepts are split by **level** and **topic**, every lesson is a real 3D WebGL stage with a checkpoint, and each mechanism has a live simulator you can break and replay.
 
 Built with Vite + React + TypeScript. No backend, no account — progress is stored locally in the browser.
 
@@ -51,4 +53,4 @@ Routes use hashes (`#/`, `#/lesson/<id>`, `#/labs`, `#/labs/<id>`) so the static
 
 ## Deploy
 
-Pushing to `main` builds the site and deploys `dist/` to GitHub Pages via `.github/workflows/deploy.yml` (enable **Settings → Pages → Source: GitHub Actions**).
+This public repo deploys its own static build with GitHub Actions Pages (`.github/workflows/deploy.yml`) on every push to `main`. The portfolio's Study Books landing page links here via `https://abeb.tech/study/kubernetes/`.

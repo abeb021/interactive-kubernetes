@@ -25,8 +25,8 @@ test.describe('interactive-kubernetes smoke', () => {
     await expect(page).toHaveTitle(/Kubernetes/);
     await expect(page.getByRole('heading', { level: 1, name: 'Chapters' })).toBeVisible();
     await expect(page.locator('.site-topbar .site-brand')).toHaveText('Kubernetes');
-    await expect(page.locator('.home-hero canvas')).toHaveCount(1);
-    await expect(page.locator('.ring-badge')).toBeVisible();
+    await expect(page.locator('.home-hero canvas.wave-field')).toHaveCount(1);
+    await expect(page.locator('.home-hero canvas.wave-field')).toBeVisible();
     await expect(page.locator('.level-row')).toHaveCount(3);
     await expect(page.locator('.chapter-row')).toHaveCount(17);
     await expect(page.getByTestId('hero-continue')).toContainText(/get started/i);
@@ -36,7 +36,7 @@ test.describe('interactive-kubernetes smoke', () => {
     );
 
     // No left-over loud chrome from the old design.
-    await expect(page.locator('.wave-field')).toHaveCount(0);
+    await expect(page.locator('.ring-badge')).toHaveCount(0);
 
     await expectNoOverflow(page);
     await page.getByTestId('chapter-row-k8s-01-cluster').click();

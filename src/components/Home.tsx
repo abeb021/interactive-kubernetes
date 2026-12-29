@@ -5,10 +5,9 @@ import { LEVELS } from '../content/levels';
 import type { Chapter } from '../content/types';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import type { ProgressState } from '../hooks/useProgress';
-import { DotGrid } from './DotGrid';
 import { ProgressRing } from './ProgressRing';
-import { RingBadge } from './RingBadge';
 import { Topbar } from './Topbar';
+import WaveField from './WaveField';
 
 const ADJECTIVES = ['Short', 'Guided', 'Hands-on', 'Quiet', 'Practical'];
 
@@ -103,8 +102,7 @@ export function Home({
         <Topbar active="home" />
 
         <section className="home-hero" aria-label="Kubernetes study book">
-          <DotGrid baseOpacity={0.12} interactive ambient />
-          <RingBadge />
+          <WaveField accent="#4f8bff" />
         </section>
 
         <div className="home-strip">

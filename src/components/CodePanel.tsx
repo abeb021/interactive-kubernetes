@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { CodeScene } from '../content/types';
-import type { Token } from '../guide/highlight';
 import { tokenizeLine } from '../guide/highlight';
 import { CheckIcon, CopyIcon } from './Icons';
 
@@ -46,24 +45,12 @@ function buildFrames(scene: CodeScene): Frame[] {
   return frames;
 }
 
-function tokensWithCursor(tokens: Token[], cursorOffset: number): (Token | { type: 'cursor'; text: '' })[] {
-  const result: (Token | { type: 'cursor'; text: '' })[] = [];
-  let pos = 0;
-  let inserted = false;
-  for (const token of tokens) {
-    if (!inserted && cursorOffset >= pos && cursorOffset <= pos + token.text.length) {
-      const local = cursorOffset - pos;
-      if (local > 0) result.push({ type: token.type, text: token.text.slice(0, local) });
-      result.push({ type: 'cursor', text: '' });
-      if (local < token.text.length) result.push({ type: token.type, text: token.text.slice(local) });
-      inserted = true;
-    } else {
-      result.push(token);
-    }
-    pos += token.text.length;
-  }
-  if (!inserted) result.push({ type: 'cursor', text: '' });
-  return result;
+let measureContext: CanvasRenderingContext2D | null = null;
+function measureCharWidth(font: string): number {
+  if (!measureContext) measureContext = document.createElement('canvas').getContext('2d');
+  if (!measureContext) return 8;
+  measureContext.font = font;
+  return measureContext.measureText('0000000000').width / 10;
 }
 
 export function CodePanel({
@@ -80,11 +67,84 @@ export function CodePanel({
   const frame = frames[Math.max(0, Math.min(frames.length - 1, frameIndex))];
   const currentStep = Math.max(0, Math.min(totalSteps, frameIndex));
   const hasFocus = frame.focus.length > 0;
-  const visible = frame.lines.slice(0, frame.reveal);
+  const visible = useMemo(() => frame.lines.slice(0, frame.reveal), [frame]);
   const cursorLineIndex = frame.cursor ? visible.findIndex((line) => line.includes(frame.cursor!)) : -1;
 
   const [copied, setCopied] = useState(false);
   const timer = useRef<number | null>(null);
+  const codeRef = useRef<HTMLElement>(null);
+  const cursorRef = useRef<HTMLSpanElement>(null);
+  const cursorPrev = useRef<{ x: number; y: number; h: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const container = codeRef.current;
+    const cursorEl = cursorRef.current;
+    if (!container || !cursorEl) return;
+    if (visible.length === 0) {
+      cursorEl.style.opacity = '0';
+      return;
+    }
+    let lineIndex = -1;
+    let column = 0;
+    if (frame.cursor) {
+      lineIndex = visible.findIndex((line) => line.includes(frame.cursor!));
+      if (lineIndex >= 0) column = visible[lineIndex].indexOf(frame.cursor!) + frame.cursor!.length;
+    }
+    if (lineIndex < 0) {
+      const previous = frames[Math.max(0, currentStep - 1)];
+      const previousVisible = previous.lines.slice(0, previous.reveal);
+      const changed = visible.findIndex((line, index) => line !== previousVisible[index]);
+      if (changed >= 0) {
+        lineIndex = changed;
+        column = visible[changed].length;
+      } else {
+        const focused = frame.focus.length
+          ? visible.findIndex((line) => frame.focus.some((needle) => needle && line.includes(needle)))
+          : -1;
+        lineIndex = focused >= 0 ? focused : 0;
+        column = visible[lineIndex]?.length ?? 0;
+      }
+    }
+    const lineEl = container.querySelector<HTMLElement>(`[data-line="${lineIndex + 1}"]`);
+    const textEl = lineEl?.querySelector<HTMLElement>('.code-text');
+    if (!lineEl || !textEl) {
+      cursorEl.style.opacity = '0';
+      return;
+    }
+    const containerRect = container.getBoundingClientRect();
+    const lineRect = lineEl.getBoundingClientRect();
+    const textRect = textEl.getBoundingClientRect();
+    const style = getComputedStyle(textEl);
+    const ch = measureCharWidth(`${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`);
+    const x = textRect.left - containerRect.left + Math.max(0, column) * ch;
+    const y = lineRect.top - containerRect.top + lineRect.height * 0.14;
+    const h = lineRect.height * 0.72;
+    const prev = cursorPrev.current;
+
+    cursorEl.style.opacity = '1';
+    cursorEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    cursorEl.style.height = `${h}px`;
+    if (!reducedMotion) {
+      if (prev && (Math.abs(prev.x - x) > 0.5 || Math.abs(prev.y - y) > 0.5)) {
+        cursorEl.animate(
+          [
+            { transform: `translate3d(${prev.x}px, ${prev.y}px, 0)`, height: `${prev.h}px`, opacity: 0.6 },
+            { transform: `translate3d(${x}px, ${y}px, 0)`, height: `${h}px`, opacity: 1 },
+          ],
+          { duration: 440, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+        );
+      } else if (!prev) {
+        cursorEl.animate(
+          [
+            { opacity: 0, transform: `translate3d(${x}px, ${y}px, 0) scaleY(0.4)` },
+            { opacity: 1, transform: `translate3d(${x}px, ${y}px, 0) scaleY(1)` },
+          ],
+          { duration: 260, easing: 'cubic-bezier(0.34, 1.42, 0.64, 1)' },
+        );
+      }
+    }
+    cursorPrev.current = { x, y, h };
+  }, [currentStep, frame, frames, reducedMotion, visible]);
   useEffect(
     () => () => {
       if (timer.current) window.clearTimeout(timer.current);
@@ -159,34 +219,15 @@ export function CodePanel({
       </figcaption>
 
       <pre className="code-pre" tabIndex={0} aria-label={`${scene.label ?? scene.lang} code sample`}>
-        <code>
+        <code ref={codeRef}>
           {visible.map((line, lineIndex) => {
             const cursorHere = lineIndex === cursorLineIndex && frame.cursor;
-            const cursorOffset = cursorHere ? line.indexOf(frame.cursor!) + frame.cursor!.length : -1;
             const tokens = tokenizeLine(line, scene.lang);
-            const rendered =
-              cursorOffset >= 0
-                ? tokensWithCursor(tokens, cursorOffset).map((token, i) =>
-                    token.type === 'cursor' ? (
-                      <motion.span
-                        key={`cursor-${i}`}
-                        className="code-cursor"
-                        aria-hidden="true"
-                        initial={reducedMotion ? false : { opacity: 0, scaleY: 0.5 }}
-                        animate={{ opacity: 1, scaleY: 1 }}
-                        transition={reducedMotion ? { duration: 0 } : { duration: 0.16 }}
-                      />
-                    ) : (
-                      <span key={i} className={`tok tok-${token.type}`}>
-                        {token.text}
-                      </span>
-                    ),
-                  )
-                : tokens.map((token, i) => (
-                    <span key={i} className={`tok tok-${token.type}`}>
-                      {token.text}
-                    </span>
-                  ));
+            const rendered = tokens.map((token, i) => (
+              <span key={i} className={`tok tok-${token.type}`}>
+                {token.text}
+              </span>
+            ));
 
             const focused =
               !hasFocus || frame.focus.some((needle) => needle && line.includes(needle)) || Boolean(cursorHere);
@@ -216,6 +257,7 @@ export function CodePanel({
               </motion.span>
             );
           })}
+          <span ref={cursorRef} className="code-cursor" aria-hidden="true" />
         </code>
       </pre>
 

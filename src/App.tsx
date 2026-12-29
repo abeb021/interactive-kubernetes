@@ -5,32 +5,31 @@ import { Home } from './components/Home';
 import { LabPage, LabsPage } from './components/Labs';
 import { Topbar } from './components/Topbar';
 import { CHAPTERS, CHAPTERS_BY_ID } from './content/chapters';
-import { useAccent } from './hooks/useAccent';
 import { useHashRoute } from './hooks/useHashRoute';
 import { useProgress } from './hooks/useProgress';
 import { LABS } from './labs/registry';
 
 function NotFound({ message }: { message: string }) {
   return (
-    <section className="not-found">
-      <span className="anno anno-weak">404 · not found</span>
-      <h1 className="page-title">{BOOK.notFoundTitle}</h1>
-      <p className="page-lede">{message}</p>
-      <div className="hero-actions">
-        <a className="btn btn-ink" href="#/">
-          Back to cover
-        </a>
-        <a className="btn btn-ghost" href="#/labs">
-          Open labs
-        </a>
+    <div className="site-column-wrap">
+      <div className="site-column">
+        <Topbar />
+        <section className="not-found">
+          <span className="page-kicker">404</span>
+          <h1>{BOOK.notFoundTitle}</h1>
+          <p>{message}</p>
+          <div className="not-found-links">
+            <a href="#/">Back to chapters</a>
+            <a href="#/labs">Labs</a>
+          </div>
+        </section>
       </div>
-    </section>
+    </div>
   );
 }
 
 export default function App() {
   const route = useHashRoute();
-  const [accent, setAccent] = useAccent();
   const progress = useProgress();
 
   useEffect(() => {
@@ -40,23 +39,20 @@ export default function App() {
   useEffect(() => {
     if (route.name === 'lesson') {
       const chapter = CHAPTERS_BY_ID[route.id];
-      document.title = chapter ? `${chapter.title} — ${BOOK.title} study book` : `${BOOK.title} — ${BOOK.tagline}`;
+      document.title = chapter ? `${chapter.title} — ${BOOK.title}` : `${BOOK.title} — ${BOOK.tagline}`;
     } else if (route.name === 'labs') {
-      document.title = `Labs — ${BOOK.title} study book`;
+      document.title = `Labs — ${BOOK.title}`;
     } else if (route.name === 'lab') {
       const lab = LABS[route.id];
-      document.title = lab ? `${lab.title} — ${BOOK.title} study book` : `${BOOK.title} — ${BOOK.tagline}`;
+      document.title = lab ? `${lab.title} — ${BOOK.title}` : `${BOOK.title} — ${BOOK.tagline}`;
     } else {
       document.title = `${BOOK.title} — ${BOOK.tagline}`;
     }
   }, [route]);
 
-  const active =
-    route.name === 'home' ? 'home' : route.name === 'labs' || route.name === 'lab' ? 'labs' : route.name === 'lesson' ? 'chapter' : undefined;
-
   let page;
   if (route.name === 'home') {
-    page = <Home chapters={CHAPTERS} labs={LABS} accent={accent} progress={progress.state} onReset={progress.reset} />;
+    page = <Home chapters={CHAPTERS} progress={progress.state} onReset={progress.reset} />;
   } else if (route.name === 'lesson') {
     const chapter = CHAPTERS_BY_ID[route.id];
     page = chapter ? (
@@ -91,25 +87,7 @@ export default function App() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <Topbar accent={accent} onAccent={setAccent} active={active} />
       <main id="main">{page}</main>
-      {route.name !== 'lesson' && (
-        <footer className="site-footer">
-          <span className="anno anno-weak">
-            © {new Date().getFullYear()} {BOOK.author} · {BOOK.title} study book
-          </span>
-          <span className="site-footer-links">
-            <a href="#/">Cover</a>
-            <a href="#/labs">Labs</a>
-            <a href={BOOK.portfolioUrl} target="_blank" rel="noopener noreferrer">
-              abeb.tech ↗
-            </a>
-            <a href={BOOK.repoUrl} target="_blank" rel="noopener noreferrer">
-              GitHub ↗
-            </a>
-          </span>
-        </footer>
-      )}
     </>
   );
 }

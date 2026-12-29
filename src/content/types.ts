@@ -5,8 +5,6 @@ export interface Level {
   order: number;
   code: string;
   name: string;
-  tagline: string;
-  description: string;
 }
 
 export interface CommandHint {
@@ -32,8 +30,10 @@ export interface CodeStep {
   reveal?: number;
   /** Line substrings to focus; unrelated lines dim while focused. */
   focus?: string[];
-  /** Short annotation shown under the code header for this step. */
+  /** Short annotation shown under the code for this step. */
   annotation?: string;
+  /** Text within a line where the blinking cursor should sit. */
+  cursor?: string;
 }
 
 export interface CodeScene {
@@ -42,18 +42,19 @@ export interface CodeScene {
   source: string;
   /** Lines visible before the first step fires. Defaults to every line. */
   baseReveal?: number;
-  steps?: CodeStep[];
+  steps: CodeStep[];
 }
 
-export type DemoKind = 'selector' | 'lab';
+export type DemoKind = 'selector';
 
 export interface Section {
   id: string;
   title: string;
-  kicker?: string;
-  /** Markdown-ish transcript: **bold**, *italic*, `code`, paragraphs. */
+  /** Short, conversational prose: usually 15-50 words. */
   transcript: string;
   code?: CodeScene;
+  /** Diagram step to show for a diagram-only section. */
+  diagramStep?: number;
   demo?: DemoKind;
   labId?: string;
   checkpoint?: boolean;
@@ -66,9 +67,6 @@ export interface Chapter {
   concept: string;
   title: string;
   subtitle: string;
-  minutes: number;
-  objectives: string[];
-  labId?: string;
   commands: CommandHint[];
   checkpoint: Checkpoint;
   sections: Section[];

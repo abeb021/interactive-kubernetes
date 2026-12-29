@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import type { DiagramNode, DiagramSpec } from '../content/types';
+import { ZoomIcon } from './Icons';
 
 const DEFAULT_W = 132;
 const DEFAULT_H = 48;
@@ -32,20 +33,21 @@ function boundaryPoint(box: Box, towardX: number, towardY: number, pad: number) 
 export function ChapterDiagram({
   spec,
   stepIndex,
-  overview = false,
+  testId = 'chapter-diagram',
 }: {
   spec: DiagramSpec;
   stepIndex: number;
-  overview?: boolean;
+  testId?: string;
 }) {
   const safeId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const markerId = `diagram-arrow-${safeId}`;
-  const step = overview ? null : spec.steps[Math.max(0, Math.min(spec.steps.length - 1, stepIndex))];
+  const step = spec.steps[Math.max(0, Math.min(spec.steps.length - 1, stepIndex))];
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [zoomed, setZoomed] = useState(false);
 
   useEffect(() => {
     setSelectedId(null);
-  }, [stepIndex, overview]);
+  }, [stepIndex]);
 
   const boxes = useMemo(() => {
     const map = new Map<string, Box>();
@@ -53,35 +55,38 @@ export function ChapterDiagram({
     return map;
   }, [spec]);
 
-  const activeNodes = useMemo(
-    () => new Set(overview || !step ? spec.nodes.map((n) => n.id) : step.active),
-    [overview, spec.nodes, step],
-  );
-  const activeEdges = useMemo(
-    () => new Set(overview || !step ? spec.edges.map((e) => e.id) : step.edges),
-    [overview, spec.edges, step],
-  );
-  const selected = selectedId ? spec.nodes.find((n) => n.id === selectedId) : undefined;
+  const activeNodes = useMemo(() => new Set(step.active), [step]);
+  const activeEdges = useMemo(() => new Set(step.edges), [step]);
+  const selected = selectedId ? spec.nodes.find((node) => node.id === selectedId) : undefined;
 
   return (
     <div
-      className="chapter-diagram"
-      data-testid="chapter-diagram"
-      data-diagram-step={overview ? 'overview' : stepIndex}
+      className={`chapter-diagram${zoomed ? ' is-zoomed' : ''}`}
+      data-testid={testId}
+      data-diagram-step={stepIndex}
       data-diagram-selected={selectedId ?? ''}
     >
-      <div className="diagram-head">
-        <span className="anno">Step diagram</span>
-        <span className="anno anno-weak">
-          {overview ? 'overview' : `step ${Math.min(stepIndex + 1, spec.steps.length)}/${spec.steps.length}`} · click
-          a node
+      <div className="diagram-meta">
+        <span className="diagram-step-count">
+          step {Math.min(stepIndex + 1, spec.steps.length)}/{spec.steps.length}
         </span>
+        <button
+          type="button"
+          className="diagram-zoom"
+          data-testid="diagram-zoom"
+          aria-pressed={zoomed}
+          onClick={() => setZoomed((value) => !value)}
+        >
+          <ZoomIcon size={13} />
+          <span>{zoomed ? 'Fit' : 'Zoom'}</span>
+        </button>
       </div>
+
       <div className="diagram-canvas">
         <svg
           viewBox="0 0 720 330"
           role="group"
-          aria-label="Step-driven architecture diagram. Click a node for details."
+          aria-label="Step-driven architecture diagram. Select a node for details."
           className="diagram-svg"
         >
           <defs>
@@ -114,7 +119,13 @@ export function ChapterDiagram({
                 data-edge={edge.id}
                 data-active={active ? 'true' : undefined}
               >
-                <line x1={start.x} y1={start.y} x2={end.x} y2={end.y} markerEnd={`url(#${markerId})`} />
+                <line
+                  x1={start.x}
+                  y1={start.y}
+                  x2={end.x}
+                  y2={end.y}
+                  markerEnd={active ? `url(#${markerId})` : undefined}
+                />
                 {edge.label ? (
                   <text x={mx} y={my - 5} textAnchor="middle" className="diagram-edge-label">
                     {edge.label}
@@ -132,7 +143,7 @@ export function ChapterDiagram({
               <g
                 key={node.id}
                 transform={`translate(${box.x} ${box.y})`}
-                className={`diagram-node kind-${node.kind}${active ? ' is-active' : ' is-dim'}${isSelected ? ' is-selected' : ''}`}
+                className={`diagram-node${active ? ' is-active' : ' is-dim'}${isSelected ? ' is-selected' : ''}`}
                 data-node={node.id}
                 data-kind={node.kind}
                 role="button"
@@ -147,9 +158,14 @@ export function ChapterDiagram({
                   }
                 }}
               >
-                <rect className="diagram-node-box" width={box.w} height={box.h} rx="1.5" />
-                <rect className="diagram-node-accent" width="3" height={box.h} />
-                <text className="diagram-node-label" x={box.w / 2} y={node.sub ? 21 : box.h / 2 + 4} textAnchor="middle">
+                <rect className="diagram-node-box" width={box.w} height={box.h} rx="2" />
+                <rect className="diagram-node-accent" width="2" height={box.h} />
+                <text
+                  className="diagram-node-label"
+                  x={box.w / 2}
+                  y={node.sub ? 21 : box.h / 2 + 4}
+                  textAnchor="middle"
+                >
                   {node.label}
                 </text>
                 {node.sub ? (
@@ -162,21 +178,26 @@ export function ChapterDiagram({
           })}
         </svg>
       </div>
+
       <div className="diagram-caption" role="status" aria-live="polite">
         {selected ? (
           <>
             <div className="diagram-caption-head">
               <span className="diagram-caption-title">{selected.label}</span>
               <button type="button" className="diagram-clear" onClick={() => setSelectedId(null)}>
-                clear ×
+                close
               </button>
             </div>
             <p>{selected.detail}</p>
           </>
         ) : (
-          <p>{overview ? 'Overview of every component and edge. Click any node to inspect it.' : step?.caption ?? ''}</p>
+          <p key={stepIndex} className="diagram-caption-text">
+            {step.caption}
+          </p>
         )}
       </div>
     </div>
   );
 }
+
+export default ChapterDiagram;

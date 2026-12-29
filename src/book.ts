@@ -4,17 +4,10 @@ export const BOOK = {
   wordmark: 'kubernetes',
   suffix: '.study',
   tagline: 'Interactive study book',
-  promptUser: 'abeb@nixos',
-  promptPath: '~/study/kubernetes',
-  command: 'study kubernetes',
-  heroRoles: ['pods', 'deployments', 'services', 'controllers', 'scheduling', 'networking'],
-  heroLede:
-    'A guided, step-through study book for Kubernetes. Read the transcript, watch YAML and diagrams change in sync, then drive the mechanism yourself in six live labs — from cluster anatomy to production architecture.',
   repoUrl: 'https://github.com/abeb021/interactive-kubernetes',
   portfolioUrl: 'https://abeb.tech',
   author: 'Albert',
   progressKey: 'study-progress-kubernetes',
-  accentKey: 'study-accent-kubernetes',
   defaultAccent: '#4F8BFF',
   notFoundTitle: 'Lost in the cluster.',
 } as const;

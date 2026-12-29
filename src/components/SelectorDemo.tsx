@@ -28,17 +28,15 @@ const INITIAL_PODS: DemoPod[] = [
 
 type SelectorId = 'app-web' | 'app-in' | 'frontend-prod' | 'not-prod';
 
-const SELECTORS: { id: SelectorId; label: string; kind: string; test: (labels: Map<LabelKey, string>) => boolean }[] = [
+const SELECTORS: { id: SelectorId; label: string; test: (labels: Map<LabelKey, string>) => boolean }[] = [
   {
     id: 'app-web',
     label: 'app=web',
-    kind: 'equality',
     test: (labels) => labels.get('app') === 'web',
   },
   {
     id: 'app-in',
     label: 'app in (web, api)',
-    kind: 'set-based',
     test: (labels) => {
       const app = labels.get('app');
       return app === 'web' || app === 'api';
@@ -47,13 +45,11 @@ const SELECTORS: { id: SelectorId; label: string; kind: string; test: (labels: M
   {
     id: 'frontend-prod',
     label: 'tier=frontend, env=prod',
-    kind: 'conjunction',
     test: (labels) => labels.get('tier') === 'frontend' && labels.get('env') === 'prod',
   },
   {
     id: 'not-prod',
     label: 'env!=prod',
-    kind: 'inequality',
     test: (labels) => labels.has('env') && labels.get('env') !== 'prod',
   },
 ];
@@ -70,7 +66,7 @@ function labelMap(labels: string[]): Map<LabelKey, string> {
 export function SelectorDemo() {
   const [pods, setPods] = useState<DemoPod[]>(INITIAL_PODS);
   const [selectorId, setSelectorId] = useState<SelectorId>('app-web');
-  const selector = SELECTORS.find((s) => s.id === selectorId) ?? SELECTORS[0];
+  const selector = SELECTORS.find((item) => item.id === selectorId) ?? SELECTORS[0];
 
   const matches = useMemo(() => {
     const result: Record<string, boolean> = {};
@@ -81,7 +77,9 @@ export function SelectorDemo() {
   const matchCount = Object.values(matches).filter(Boolean).length;
 
   const removeLabel = (podId: string, label: string) => {
-    setPods((prev) => prev.map((pod) => (pod.id === podId ? { ...pod, labels: pod.labels.filter((l) => l !== label) } : pod)));
+    setPods((prev) =>
+      prev.map((pod) => (pod.id === podId ? { ...pod, labels: pod.labels.filter((item) => item !== label) } : pod)),
+    );
   };
 
   const addLabel = (podId: string, label: string) => {
@@ -90,7 +88,7 @@ export function SelectorDemo() {
       prev.map((pod) => {
         if (pod.id !== podId) return pod;
         const key = label.split('=')[0] as LabelKey;
-        const withoutSameKey = pod.labels.filter((l) => !l.startsWith(`${key}=`));
+        const withoutSameKey = pod.labels.filter((item) => !item.startsWith(`${key}=`));
         return { ...pod, labels: [...withoutSameKey, label] };
       }),
     );
@@ -104,15 +102,13 @@ export function SelectorDemo() {
   return (
     <section className="selector-demo" data-testid="selector-demo" aria-label="Interactive label selector demo">
       <div className="demo-head">
-        <span className="anno">Try it · label selector</span>
-        <button type="button" className="mini-btn" onClick={reset}>
+        <span className="demo-title">Try a selector</span>
+        <button type="button" className="text-btn" onClick={reset}>
           reset
         </button>
       </div>
-      <p className="demo-lede">
-        Pick a selector and edit pod labels. Matched pods would be picked by a Service, ReplicaSet or NetworkPolicy;
-        the rest are left out.
-      </p>
+      <p className="demo-lede">Pick a selector, then edit a Pod’s labels. Matched Pods are the ones a Service would keep.</p>
+
       <div className="selector-options" role="group" aria-label="Selector expression">
         {SELECTORS.map((item) => (
           <button
@@ -123,33 +119,29 @@ export function SelectorDemo() {
             onClick={() => setSelectorId(item.id)}
             data-testid={`selector-${item.id}`}
           >
-            <code>{item.label}</code>
-            <span>{item.kind}</span>
+            {item.label}
           </button>
         ))}
       </div>
+
       <div className="selector-summary" role="status" aria-live="polite">
-        <span className="status-ok" data-testid="selector-match-count">
-          {matchCount} of {pods.length} pods match
+        <span className="selector-count" data-testid="selector-match-count">
+          {matchCount} of {pods.length} match
         </span>
         <code>{selector.label}</code>
       </div>
+
       <div className="selector-pods">
         {pods.map((pod) => {
           const matched = Boolean(matches[pod.id]);
           const available = LABEL_OPTIONS.filter(
-            (opt) => !pod.labels.includes(opt) && !pod.labels.some((l) => l.startsWith(`${opt.split('=')[0]}=`)),
+            (opt) => !pod.labels.includes(opt) && !pod.labels.some((item) => item.startsWith(`${opt.split('=')[0]}=`)),
           );
           return (
-            <div
-              key={pod.id}
-              className={`selector-pod${matched ? ' is-matched' : ' is-unmatched'}`}
-              data-pod={pod.id}
-              data-matched={matched ? 'true' : 'false'}
-            >
+            <div key={pod.id} className="selector-pod" data-pod={pod.id} data-matched={matched ? 'true' : 'false'}>
               <div className="selector-pod-head">
                 <span className="selector-pod-name">{pod.name}</span>
-                <span className="selector-pod-state">{matched ? 'matches ✓' : 'excluded'}</span>
+                <span className="selector-pod-state">{matched ? 'matched' : 'excluded'}</span>
               </div>
               <div className="selector-pod-labels">
                 {pod.labels.length === 0 && <span className="selector-empty">no labels</span>}
@@ -167,7 +159,7 @@ export function SelectorDemo() {
                 ))}
               </div>
               <select
-                className="lab-select selector-add"
+                className="selector-add"
                 aria-label={`Add label to ${pod.name}`}
                 value=""
                 onChange={(event) => addLabel(pod.id, event.target.value)}

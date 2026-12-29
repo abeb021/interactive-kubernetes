@@ -38,12 +38,10 @@ export function CheckpointQuiz({
   };
 
   return (
-    <section className="checkpoint" data-testid="checkpoint" data-passed={passed || completed ? 'true' : 'false'}>
-      <div className="checkpoint-head">
-        <span className="anno">Checkpoint</span>
-        <span className="anno anno-weak">
-          {passed || completed ? 'passed ✓' : 'pick one · retry freely'}
-        </span>
+    <section className="quiz" data-testid="checkpoint" data-passed={passed || completed ? 'true' : 'false'}>
+      <div className="quiz-head">
+        <span className="quiz-label">Checkpoint</span>
+        <span className="quiz-status">{passed || completed ? 'passed ✓' : 'pick one'}</span>
       </div>
       <fieldset className="quiz-fieldset">
         <legend className="quiz-question">
@@ -68,7 +66,6 @@ export function CheckpointQuiz({
                   onChange={() => choose(index)}
                   disabled={passed || completed}
                 />
-                <span className="quiz-key">{String.fromCharCode(65 + index)}</span>
                 <span className="quiz-text">
                   <RichText text={option} />
                 </span>
@@ -92,7 +89,7 @@ export function CheckpointQuiz({
         {!(passed || completed) && (
           <button
             type="button"
-            className="btn btn-ink"
+            className="btn-minimal"
             onClick={check}
             disabled={selected === null}
             data-testid="check-answer"
@@ -102,19 +99,18 @@ export function CheckpointQuiz({
         )}
         {checked && !passed && !completed && selected !== null && (
           <span className="quiz-feedback is-wrong" role="status">
-            Not quite — reread the section or try another option.
+            Not quite. Try another option.
           </span>
         )}
         {(passed || completed) && (
           <span className="quiz-feedback is-correct" role="status" data-testid="checkpoint-passed">
-            Correct — chapter marked complete ✓
+            Correct — chapter complete ✓
           </span>
         )}
       </div>
 
       {(passed || completed) && (
         <div className="quiz-explanation" role="status">
-          <div className="anno">why</div>
           <p>
             <RichText text={checkpoint.explanation} />
           </p>

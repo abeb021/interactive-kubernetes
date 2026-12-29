@@ -1,4 +1,4 @@
-import type { LabEntry } from '../data/types';
+import type { LabEntry } from './types';
 import './labs.css';
 import { SchedulerLab } from './SchedulerLab';
 import { RolloutLab } from './RolloutLab';

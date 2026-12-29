@@ -2,19 +2,19 @@ import { useEffect, useState } from 'react';
 
 export type Route =
   | { name: 'home' }
-  | { name: 'lesson'; id: string }
+  | { name: 'lesson'; id: string; section?: string }
   | { name: 'labs' }
   | { name: 'lab'; id: string };
 
 export function parseRoute(hash: string): Route {
   const clean = hash.replace(/^#\/?/, '').replace(/\/+$/, '');
   if (!clean) return { name: 'home' };
-  const parts = clean.split('/');
-  if (parts[0] === 'lesson' && parts[1]) {
-    return { name: 'lesson', id: decodeURIComponent(parts[1]) };
+  const parts = clean.split('/').map(decodeURIComponent);
+  if ((parts[0] === 'lesson' || parts[0] === 'chapter') && parts[1]) {
+    return { name: 'lesson', id: parts[1], section: parts[2] || undefined };
   }
   if (parts[0] === 'labs') {
-    if (parts[1]) return { name: 'lab', id: decodeURIComponent(parts[1]) };
+    if (parts[1]) return { name: 'lab', id: parts[1] };
     return { name: 'labs' };
   }
   return { name: 'home' };
@@ -36,7 +36,7 @@ export function navigate(hash: string): void {
 }
 
 export function routeKey(route: Route): string {
-  return route.name === 'lesson' || route.name === 'lab'
-    ? `${route.name}:${route.id}`
-    : route.name;
+  if (route.name === 'lesson') return `lesson:${route.id}`;
+  if (route.name === 'lab') return `lab:${route.id}`;
+  return route.name;
 }

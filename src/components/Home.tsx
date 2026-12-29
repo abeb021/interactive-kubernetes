@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BOOK } from '../book';
-import type { LabEntry, Lesson, Level } from '../data/types';
+import { LEVELS } from '../content/levels';
+import type { Chapter } from '../content/types';
 import type { ProgressState } from '../hooks/useProgress';
-import { PlateHead } from './PlateHead';
+import type { LabEntry } from '../labs/types';
 import { RichText } from './RichText';
 import WaveField from './WaveField';
 
@@ -59,70 +60,96 @@ function useTypewriter(roles: readonly string[]) {
   return text;
 }
 
+interface ChapterStats {
+  total: number;
+  done: number;
+  complete: boolean;
+  pct: number;
+}
+
+function statsOf(chapter: Chapter, progress: ProgressState): ChapterStats {
+  const total = chapter.sections.length;
+  const marks = progress.sections[chapter.id] ?? {};
+  const done = chapter.sections.filter((section) => marks[section.id]).length;
+  const complete = Boolean(progress.completed[chapter.id]);
+  return {
+    total,
+    done,
+    complete,
+    pct: complete ? 100 : total ? Math.round((done / total) * 100) : 0,
+  };
+}
+
+function continueTarget(chapters: Chapter[], progress: ProgressState) {
+  const last = progress.last;
+  if (last) {
+    const chapter = chapters.find((item) => item.id === last.chapterId);
+    if (chapter && !progress.completed[chapter.id]) {
+      const marks = progress.sections[chapter.id] ?? {};
+      const saved = chapter.sections.find((section) => section.id === last.sectionId);
+      const nextOpen = chapter.sections.find((section) => !marks[section.id]);
+      return { chapter, section: saved ?? nextOpen ?? chapter.sections[0] };
+    }
+  }
+  const nextChapter = chapters.find((item) => !progress.completed[item.id]);
+  if (!nextChapter) return null;
+  const marks = progress.sections[nextChapter.id] ?? {};
+  const nextSection = nextChapter.sections.find((section) => !marks[section.id]) ?? nextChapter.sections[0];
+  return { chapter: nextChapter, section: nextSection };
+}
+
 export function Home({
-  lessons,
-  levels,
+  chapters,
   labs,
   accent,
   progress,
   onReset,
-  onOpenContents,
 }: {
-  lessons: Lesson[];
-  levels: Level[];
+  chapters: Chapter[];
   labs: Record<string, LabEntry>;
   accent: string;
   progress: ProgressState;
   onReset: () => void;
-  onOpenContents: () => void;
 }) {
-  const ordered = useMemo(() => [...lessons].sort((a, b) => a.order - b.order), [lessons]);
-  const charts = useMemo(() => LESSON_CHART(lessons), [lessons]);
+  const ordered = useMemo(() => [...chapters].sort((a, b) => a.order - b.order), [chapters]);
   const role = useTypewriter(BOOK.heroRoles);
   const labList = useMemo(() => Object.values(labs), [labs]);
-  const concepts = useMemo(() => {
-    const seen: string[] = [];
-    ordered.forEach((lesson) => {
-      if (!seen.includes(lesson.concept)) seen.push(lesson.concept);
-    });
-    return seen;
-  }, [ordered]);
-
-  const completedCount = ordered.filter((lesson) => progress.completed[lesson.id]).length;
-  const percent = ordered.length ? Math.round((completedCount / ordered.length) * 100) : 0;
-  const nextLesson =
-    ordered.find((lesson) => !progress.completed[lesson.id]) ?? ordered[0] ?? null;
-  const lastLesson = progress.last ? ordered.find((l) => l.id === progress.last) : undefined;
-  const resumeLesson =
-    lastLesson && !progress.completed[lastLesson.id] ? lastLesson : nextLesson;
-
   const [levelFilter, setLevelFilter] = useState<string>('all');
-  const [conceptFilter, setConceptFilter] = useState<string>('all');
   const [confirmReset, setConfirmReset] = useState(false);
   const resetRef = useRef<number | null>(null);
 
-  useEffect(() => () => {
-    if (resetRef.current) window.clearTimeout(resetRef.current);
-  }, []);
-
-  const filtered = ordered.filter(
-    (lesson) =>
-      (levelFilter === 'all' || lesson.level === levelFilter) &&
-      (conceptFilter === 'all' || lesson.concept === conceptFilter),
+  useEffect(
+    () => () => {
+      if (resetRef.current) window.clearTimeout(resetRef.current);
+    },
+    [],
   );
-  const filterActive = levelFilter !== 'all' || conceptFilter !== 'all';
 
-  const levelStats = levels.map((level) => {
-    const items = ordered.filter((lesson) => lesson.level === level.id);
-    const done = items.filter((lesson) => progress.completed[lesson.id]).length;
-    return { level, total: items.length, done, percent: items.length ? Math.round((done / items.length) * 100) : 0 };
-  });
+  const stats = useMemo(() => {
+    const map = new Map<string, ChapterStats>();
+    for (const chapter of ordered) map.set(chapter.id, statsOf(chapter, progress));
+    return map;
+  }, [ordered, progress]);
+
+  const totalSections = ordered.reduce((sum, chapter) => sum + chapter.sections.length, 0);
+  const doneSections = ordered.reduce((sum, chapter) => sum + (stats.get(chapter.id)?.done ?? 0), 0);
+  const completedChapters = ordered.filter((chapter) => progress.completed[chapter.id]).length;
+  const overallPct = totalSections ? Math.round((doneSections / totalSections) * 100) : 0;
+  const target = continueTarget(ordered, progress);
+  const hasProgress = doneSections > 0 || completedChapters > 0;
+  const allComplete = completedChapters === ordered.length;
+
+  const filtered = ordered.filter((chapter) => levelFilter === 'all' || chapter.level === levelFilter);
+
+  const continueHref = target
+    ? `#/lesson/${target.chapter.id}` + (target.section ? `/${target.section.id}` : '')
+    : '#curriculum';
 
   return (
     <div className="home">
-      <section className="plate hero-plate" data-tone="base" id="top">
+      <section className="hero-plate" data-testid="hero">
         <WaveField accent={accent} />
-        <div className="hero-wave-shade" aria-hidden="true" />
+        <div className="hero-shade" aria-hidden="true" />
         <div className="hero-canvas">
           <div className="command-prompt" aria-hidden="true">
             <div>
@@ -132,312 +159,313 @@ export function Home({
               <span className="u">❯</span> <span className="c">{BOOK.command}</span>
             </div>
           </div>
-          <h1 className="hero-name hero-name--book">{BOOK.title}</h1>
+          <h1 className="hero-title">{BOOK.title}</h1>
           <div className="hero-role-line" aria-label="Topics">
             <span>{role}</span>
             <span className="hero-caret" aria-hidden="true" />
           </div>
           <p className="hero-lede">{BOOK.heroLede}</p>
           <div className="hero-actions">
-            {resumeLesson && (
-              <a className="btn btn-ink" href={`#/lesson/${resumeLesson.id}`}>
-                {progress.last && !progress.completed[progress.last]
-                  ? 'Continue'
-                  : completedCount > 0
-                    ? 'Next lesson'
-                    : 'Start learning'}{' '}
-                →
-              </a>
-            )}
+            <a className="btn btn-ink" href={continueHref} data-testid="hero-continue">
+              {allComplete ? 'Review chapters' : hasProgress ? 'Continue' : 'Start learning'} →
+            </a>
+            <a className="btn btn-ghost" href="#curriculum">
+              Browse chapters
+            </a>
             <a className="btn btn-ghost" href="#/labs">
               Open labs
             </a>
-            <button type="button" className="btn btn-ghost" onClick={onOpenContents}>
-              Contents
-            </button>
           </div>
+          {target && hasProgress && !allComplete && (
+            <p className="hero-continue-note">
+              <span className="anno anno-weak">continue</span>{' '}
+              <a href={continueHref}>
+                {pad2(target.chapter.order)} · {target.chapter.title}
+                {target.section ? ` — ${target.section.title}` : ''}
+              </a>
+            </p>
+          )}
         </div>
         <div className="hero-stats" aria-label="Book contents">
           <div className="hero-stat">
             <span className="hero-stat-num">{ordered.length}</span>
-            <span className="anno anno-weak">lessons</span>
+            <span className="anno anno-weak">chapters</span>
           </div>
           <div className="hero-stat">
-            <span className="hero-stat-num">{levels.length}</span>
+            <span className="hero-stat-num">{LEVELS.length}</span>
             <span className="anno anno-weak">levels</span>
+          </div>
+          <div className="hero-stat">
+            <span className="hero-stat-num">{totalSections}</span>
+            <span className="anno anno-weak">guided sections</span>
           </div>
           <div className="hero-stat">
             <span className="hero-stat-num">{labList.length}</span>
             <span className="anno anno-weak">live labs</span>
           </div>
-          <div className="hero-stat">
-            <span className="hero-stat-num">{charts.scenes}</span>
-            <span className="anno anno-weak">step scenes</span>
-          </div>
         </div>
       </section>
 
-      <section className="plate" data-tone="ink" id="curriculum">
-        <PlateHead
-          num={`Pl. 01/${pad2(3 + 1)}`}
-          name="Curriculum"
-          meta={`${ordered.length} lessons · ${levels.length} levels · ${concepts.length} concepts`}
-        />
-        <div className="plate-body curriculum-body">
-          <p className="lead curriculum-lede">
-            Concepts are split by level and topic. Every lesson is a short step-through diagram
-            followed by a checkpoint — work through a level in order, or jump to a concept with
-            the filters.
-          </p>
-
-          <div className="filter-bar" role="group" aria-label="Filter lessons">
-            <div className="filter-row">
-              <span className="anno anno-weak filter-label">level</span>
-              <div className="filter-chips">
-                <button
-                  type="button"
-                  className={`chip${levelFilter === 'all' ? ' is-active' : ''}`}
-                  onClick={() => setLevelFilter('all')}
-                  aria-pressed={levelFilter === 'all'}
-                >
-                  All
-                </button>
-                {levels.map((level) => (
-                  <button
-                    key={level.id}
-                    type="button"
-                    className={`chip${levelFilter === level.id ? ' is-active' : ''}`}
-                    onClick={() => setLevelFilter(level.id)}
-                    aria-pressed={levelFilter === level.id}
-                  >
-                    {level.code} {level.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="filter-row">
-              <span className="anno anno-weak filter-label">concept</span>
-              <div className="filter-chips">
-                <button
-                  type="button"
-                  className={`chip${conceptFilter === 'all' ? ' is-active' : ''}`}
-                  onClick={() => setConceptFilter('all')}
-                  aria-pressed={conceptFilter === 'all'}
-                >
-                  All
-                </button>
-                {concepts.map((concept) => (
-                  <button
-                    key={concept}
-                    type="button"
-                    className={`chip${conceptFilter === concept ? ' is-active' : ''}`}
-                    onClick={() => setConceptFilter(concept)}
-                    aria-pressed={conceptFilter === concept}
-                  >
-                    {concept}
-                  </button>
-                ))}
-              </div>
-            </div>
+      <section className="home-section" id="curriculum">
+        <header className="section-head">
+          <div>
+            <span className="anno anno-weak">01 · curriculum</span>
+            <h2 className="section-title">Chapters</h2>
           </div>
+          <div className="section-head-meta">
+            <span className="anno anno-weak">
+              {completedChapters}/{ordered.length} chapters complete · {doneSections}/{totalSections} sections
+            </span>
+            <span className="meter meter-wide" aria-hidden="true">
+              <i style={{ width: `${overallPct}%` }} />
+            </span>
+          </div>
+        </header>
 
-          <div className="curriculum-list">
-            {levels.map((level) => {
-              const allItems = ordered.filter((lesson) => lesson.level === level.id);
-              const items = filtered.filter((lesson) => lesson.level === level.id);
-              if (!items.length) return null;
-              const done = allItems.filter((lesson) => progress.completed[lesson.id]).length;
-              return (
-                <section className="level-block" key={level.id} aria-labelledby={`level-${level.id}`}>
-                  <header className="level-head">
-                    <div className="level-head-main">
-                      <span className="level-code">{level.code}</span>
-                      <h2 id={`level-${level.id}`}>{level.name}</h2>
-                      <span className="anno anno-weak">{level.tagline}</span>
-                    </div>
-                    <div className="level-head-meta">
-                      <span className="anno anno-weak">
-                        {done}/{allItems.length} done
-                      </span>
-                      <div className="meter" aria-hidden="true">
-                        <i style={{ width: `${allItems.length ? (done / allItems.length) * 100 : 0}%` }} />
-                      </div>
-                    </div>
-                  </header>
-                  <p className="level-desc">{level.description}</p>
-                  <div className="lesson-rows">
-                    {items.map((lesson) => {
-                      const isDone = Boolean(progress.completed[lesson.id]);
-                      const globalIndex = ordered.findIndex((item) => item.id === lesson.id) + 1;
-                      return (
-                        <a
-                          key={lesson.id}
-                          href={`#/lesson/${lesson.id}`}
-                          className={`lesson-row${isDone ? ' is-done' : ''}`}
-                        >
-                          <span className="lesson-row-num">{pad2(globalIndex)}</span>
-                          <span className="lesson-row-main">
-                            <span className="lesson-row-title">{lesson.title}</span>
-                            <span className="lesson-row-sub"><RichText text={lesson.subtitle} /></span>
-                          </span>
-                          <span className="lesson-row-tags">
-                            <span className="tag tag-quiet">{lesson.concept}</span>
-                            <span className="anno anno-weak">{lesson.minutes}m</span>
-                          </span>
-                          <span className="lesson-row-state" aria-label={isDone ? 'Completed' : 'Not completed'}>
-                            {isDone ? '✓' : '→'}
-                          </span>
-                        </a>
-                      );
-                    })}
+        <div className="filter-bar" role="group" aria-label="Filter chapters by level">
+          <span className="anno anno-weak filter-label">level</span>
+          <div className="chip-row">
+            <button
+              type="button"
+              className={`chip${levelFilter === 'all' ? ' is-active' : ''}`}
+              aria-pressed={levelFilter === 'all'}
+              onClick={() => setLevelFilter('all')}
+            >
+              All
+            </button>
+            {LEVELS.map((level) => (
+              <button
+                key={level.id}
+                type="button"
+                className={`chip${levelFilter === level.id ? ' is-active' : ''}`}
+                aria-pressed={levelFilter === level.id}
+                onClick={() => setLevelFilter(level.id)}
+              >
+                {level.code} {level.name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="level-list">
+          {LEVELS.map((level) => {
+            const allInLevel = ordered.filter((chapter) => chapter.level === level.id);
+            const items = filtered.filter((chapter) => chapter.level === level.id);
+            if (!items.length) return null;
+            const levelSections = allInLevel.reduce((sum, chapter) => sum + (stats.get(chapter.id)?.total ?? 0), 0);
+            const levelDone = allInLevel.reduce((sum, chapter) => sum + (stats.get(chapter.id)?.done ?? 0), 0);
+            const levelComplete = allInLevel.filter((chapter) => progress.completed[chapter.id]).length;
+            const levelPct = levelSections ? Math.round((levelDone / levelSections) * 100) : 0;
+            return (
+              <section className="level-block" key={level.id} aria-labelledby={`level-${level.id}`}>
+                <header className="level-head">
+                  <div className="level-head-main">
+                    <span className="level-code">{level.code}</span>
+                    <h3 id={`level-${level.id}`}>{level.name}</h3>
+                    <span className="anno anno-weak">{level.tagline}</span>
                   </div>
-                </section>
-              );
-            })}
-            {filtered.length === 0 && (
-              <div className="empty-state">
-                <p>No lessons match that level and concept combination.</p>
-                <button
-                  type="button"
-                  className="btn btn-ghost"
-                  onClick={() => {
-                    setLevelFilter('all');
-                    setConceptFilter('all');
-                  }}
-                >
-                  Clear filters
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <section className="plate" data-tone="base" id="labs">
-        <PlateHead num={`Pl. 02/${pad2(3 + 1)}`} name="Interactive labs" meta={`${labList.length} simulators · run in browser`} />
-        <div className="plate-body">
-          <p className="lead labs-lede">
-            Change the inputs and watch the system react. Labs are sandboxes for the mechanisms
-            covered in the lessons — nothing here can touch a real cluster or machine.
-          </p>
-          <div className="lab-grid">
-            {labList.map((lab, index) => {
-              const level = levels.find((item) => item.id === lab.level);
-              return (
-                <a className="lab-card" href={`#/labs/${lab.id}`} key={lab.id}>
-                  <div className="lab-card-top">
-                    <span className="anno anno-weak">lab {pad2(index + 1)}</span>
+                  <div className="level-head-meta">
                     <span className="anno anno-weak">
-                      {level?.code ?? lab.level} · {lab.concept}
+                      {levelComplete}/{allInLevel.length} chapters · {levelDone}/{levelSections} sections
+                    </span>
+                    <span className="meter" aria-hidden="true">
+                      <i style={{ width: `${levelPct}%` }} />
                     </span>
                   </div>
-                  <h3>{lab.title}</h3>
-                  <p>{lab.blurb}</p>
-                  <span className="text-link">Open simulator ↗</span>
-                </a>
-              );
-            })}
-          </div>
+                </header>
+                <p className="level-desc">{level.description}</p>
+                <div className="chapter-rows">
+                  {items.map((chapter) => {
+                    const st = stats.get(chapter.id)!;
+                    const isComplete = st.complete;
+                    const isTarget = target?.chapter.id === chapter.id;
+                    const href = isTarget
+                      ? `#/lesson/${chapter.id}` + (target?.section ? `/${target.section.id}` : '')
+                      : `#/lesson/${chapter.id}`;
+                    return (
+                      <a
+                        key={chapter.id}
+                        href={href}
+                        className={`chapter-row${isComplete ? ' is-done' : ''}${isTarget ? ' is-target' : ''}`}
+                        data-testid={`chapter-row-${chapter.id}`}
+                        data-complete={isComplete ? 'true' : 'false'}
+                      >
+                        <span className="chapter-row-num">{pad2(chapter.order)}</span>
+                        <span className="chapter-row-main">
+                          <span className="chapter-row-title">
+                            {chapter.title}
+                            {isTarget && !isComplete && <span className="row-continue">Continue</span>}
+                            {isComplete && <span className="row-done">✓</span>}
+                          </span>
+                          <span className="chapter-row-sub">
+                            <RichText text={chapter.subtitle} />
+                          </span>
+                          <span className="chapter-row-meta">
+                            <span className="tag">{chapter.concept}</span>
+                            <span className="anno anno-weak">{chapter.sections.length} sections</span>
+                            <span className="anno anno-weak">{chapter.minutes} min</span>
+                            <span className="chapter-row-meter" aria-hidden="true">
+                              <i style={{ width: `${st.pct}%` }} />
+                            </span>
+                            <span className="anno anno-weak">
+                              {st.done}/{st.total} done
+                            </span>
+                          </span>
+                        </span>
+                        <span className="chapter-row-state" aria-label={isComplete ? 'Completed' : 'Open chapter'}>
+                          {isComplete ? '✓' : '→'}
+                        </span>
+                      </a>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
         </div>
       </section>
 
-      <section className="plate" data-tone="night" id="progress">
-        <PlateHead
-          num={`Pl. 03/${pad2(3 + 1)}`}
-          name="Progress"
-          meta="saved locally in this browser"
-        />
-        <div className="plate-body progress-body">
-          <div className="progress-hero">
-            <div className="progress-big">
-              <span className="progress-num">{percent}</span>
-              <span className="progress-pct">%</span>
-            </div>
-            <div className="progress-copy">
-              <p className="lead">
-                {completedCount === 0
-                  ? 'Nothing completed yet. Start with the first lesson in Foundations — progress saves automatically.'
-                  : `${completedCount} of ${ordered.length} lessons complete, across ${levelStats.filter((s) => s.done > 0).length} of ${levels.length} levels.`}
-              </p>
-              <div className="progress-actions">
-                {resumeLesson && (
-                  <a className="btn btn-ink" href={`#/lesson/${resumeLesson.id}`}>
-                    {completedCount === 0 ? 'Start first lesson' : 'Continue learning'} →
-                  </a>
-                )}
-                <button
-                  type="button"
-                  className="btn btn-ghost"
-                  onClick={() => {
-                    if (confirmReset) {
-                      onReset();
-                      setConfirmReset(false);
-                    } else {
-                      setConfirmReset(true);
-                      if (resetRef.current) window.clearTimeout(resetRef.current);
-                      resetRef.current = window.setTimeout(() => setConfirmReset(false), 5000);
-                    }
-                  }}
-                >
-                  {confirmReset ? 'Confirm reset progress' : 'Reset progress'}
-                </button>
-              </div>
+      <section className="home-section home-section--alt" id="labs">
+        <header className="section-head">
+          <div>
+            <span className="anno anno-weak">02 · practice</span>
+            <h2 className="section-title">Interactive labs</h2>
+          </div>
+          <span className="anno anno-weak">{labList.length} simulators · embedded in chapters</span>
+        </header>
+        <p className="section-lede">
+          Change the inputs and watch the system react. Labs are sandboxes for the mechanisms covered in the chapters —
+          they run in this browser and cannot touch a real cluster.
+        </p>
+        <div className="lab-grid">
+          {labList.map((lab, index) => {
+            const level = LEVELS.find((item) => item.id === lab.level);
+            return (
+              <a className="lab-card" href={`#/labs/${lab.id}`} key={lab.id}>
+                <div className="lab-card-top">
+                  <span className="anno anno-weak">lab {pad2(index + 1)}</span>
+                  <span className="anno anno-weak">
+                    {level?.code ?? lab.level} · {lab.concept}
+                  </span>
+                </div>
+                <h3>{lab.title}</h3>
+                <p>{lab.blurb}</p>
+                <span className="text-link">Open simulator →</span>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="home-section" id="progress">
+        <header className="section-head">
+          <div>
+            <span className="anno anno-weak">03 · progress</span>
+            <h2 className="section-title">Saved in this browser</h2>
+          </div>
+          <span className="anno anno-weak">localStorage · no account</span>
+        </header>
+        <div className="progress-panel">
+          <div className="progress-ring" aria-hidden="true">
+            <span className="progress-big">{overallPct}%</span>
+            <span className="anno anno-weak">sections</span>
+          </div>
+          <div className="progress-copy">
+            <p className="section-lede">
+              {doneSections === 0
+                ? 'Nothing started yet. Open the first chapter and press Space to start the guided narration — progress saves as you go.'
+                : `${doneSections} of ${totalSections} sections completed and ${completedChapters} of ${ordered.length} checkpoints passed across ${LEVELS.length} levels.`}
+            </p>
+            <div className="progress-actions">
+              {target && (
+                <a className="btn btn-ink" href={continueHref}>
+                  {hasProgress ? 'Continue' : 'Start learning'} →
+                </a>
+              )}
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => {
+                  if (confirmReset) {
+                    onReset();
+                    setConfirmReset(false);
+                  } else {
+                    setConfirmReset(true);
+                    if (resetRef.current) window.clearTimeout(resetRef.current);
+                    resetRef.current = window.setTimeout(() => setConfirmReset(false), 5000);
+                  }
+                }}
+                data-testid="reset-progress"
+              >
+                {confirmReset ? 'Confirm reset progress' : 'Reset progress'}
+              </button>
             </div>
           </div>
-          <div className="progress-levels">
-            {levelStats.map(({ level, total, done, percent: pct }) => (
+        </div>
+        <div className="progress-levels">
+          {LEVELS.map((level) => {
+            const allInLevel = ordered.filter((chapter) => chapter.level === level.id);
+            const levelSections = allInLevel.reduce((sum, chapter) => sum + (stats.get(chapter.id)?.total ?? 0), 0);
+            const levelDone = allInLevel.reduce((sum, chapter) => sum + (stats.get(chapter.id)?.done ?? 0), 0);
+            const pct = levelSections ? Math.round((levelDone / levelSections) * 100) : 0;
+            return (
               <div className="progress-level" key={level.id}>
                 <div className="progress-level-head">
                   <span className="anno">
                     {level.code} {level.name}
                   </span>
                   <span className="anno anno-weak">
-                    {done}/{total} · {pct}%
+                    {levelDone}/{levelSections} sections · {pct}%
                   </span>
                 </div>
-                <div className="meter meter-lg" aria-hidden="true">
+                <span className="meter meter-lg" aria-hidden="true">
                   <i style={{ width: `${pct}%` }} />
-                </div>
+                </span>
               </div>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </section>
 
-      <section className="plate" data-tone="blue" id="colophon">
-        <PlateHead num={`Pl. 04/${pad2(3 + 1)}`} name="Colophon" meta="how this book works" />
-        <div className="plate-body colophon-body">
-          <h2 className="display colophon-title">Read it. Step it. Operate it.</h2>
-          <div className="colophon-grid">
-            <div>
-              <div className="anno">01 · step-through diagrams</div>
-              <p>Every concept is a short sequence of scenes. Pause, scrub and replay until the mechanism makes sense.</p>
-            </div>
-            <div>
-              <div className="anno">02 · live labs</div>
-              <p>Change replicas, selectors, buffers or scheduler state and watch the consequences play out.</p>
-            </div>
-            <div>
-              <div className="anno">03 · checkpoints</div>
-              <p>One question per lesson checks the mental model. Correct answers mark the lesson complete.</p>
-            </div>
+      <section className="home-section home-section--alt" id="how">
+        <header className="section-head">
+          <div>
+            <span className="anno anno-weak">04 · how it works</span>
+            <h2 className="section-title">Read it. Step it. Operate it.</h2>
           </div>
-          <div className="colophon-links">
-            <a className="btn btn-ink" href={BOOK.repoUrl} target="_blank" rel="noopener noreferrer">
-              Source on GitHub ↗
-            </a>
-            <a className="text-link" href={BOOK.portfolioUrl} target="_blank" rel="noopener noreferrer">
-              abeb.tech ↗
-            </a>
+        </header>
+        <div className="how-grid">
+          <div className="how-card">
+            <span className="anno">01 · guided chapters</span>
+            <p>
+              Prose on the left, code and a step diagram on the right. Press Space and words highlight at reading pace
+              while code lines focus, change and dim in sync.
+            </p>
           </div>
+          <div className="how-card">
+            <span className="anno">02 · keyboard first</span>
+            <p>
+              Space play/pause, j/k next/previous section, Alt+arrows step the animation, r restarts, g g / G jump to
+              ends, g h goes home. Reduced-motion mode replaces timers with manual steps.
+            </p>
+          </div>
+          <div className="how-card">
+            <span className="anno">03 · labs &amp; checkpoints</span>
+            <p>
+              Six interactive simulators are embedded where they belong, and every chapter ends with one checkpoint
+              that explains the mechanism when you answer.
+            </p>
+          </div>
+        </div>
+        <div className="colophon-links">
+          <a className="btn btn-ink" href={BOOK.repoUrl} target="_blank" rel="noopener noreferrer">
+            Source on GitHub ↗
+          </a>
+          <a className="text-link" href={BOOK.portfolioUrl} target="_blank" rel="noopener noreferrer">
+            abeb.tech ↗
+          </a>
         </div>
       </section>
     </div>
   );
-}
-
-function LESSON_CHART(lessons: Lesson[]) {
-  return {
-    scenes: lessons.reduce((sum, lesson) => sum + lesson.scenes.length, 0),
-  };
 }

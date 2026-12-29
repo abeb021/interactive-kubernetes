@@ -29,3 +29,7 @@ export const LEVELS: Level[] = [
       'Design for production: pod networking and policy, least-privilege access and admission, observability, highly available control planes and upgrades, and GitOps-driven delivery.',
   },
 ];
+
+export const LEVELS_BY_ID: Record<string, Level> = Object.fromEntries(
+  LEVELS.map((level) => [level.id, level]),
+);

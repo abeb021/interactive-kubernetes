@@ -1,59 +1,53 @@
 # Interactive Kubernetes Study Book
 
-**Live:** https://abeb021.github.io/interactive-kubernetes/ — also linked from https://abeb.tech/study/kubernetes/.
+**Live:** https://abeb021.github.io/interactive-kubernetes/ — linked from https://abeb.tech/study/kubernetes/.
 
-A browser-based study book for Kubernetes built around **guided chapters**. Each chapter is a split-screen player: a continuous scrollable transcript on the left, synchronized code, YAML and a step-driven architecture diagram (or a live lab) on the right. There is no voiceover, audio or speech synthesis — reading pace is derived deterministically from the transcript itself.
-
-Built with Vite + React + TypeScript. No backend, no account, no runtime CDN requests. Progress is stored locally in the browser.
+A quiet, Effect-Institute-style study book for Kubernetes. Every chapter is a near-fullscreen black split: short, human prose on the left; synchronized code, YAML, a step diagram, a lab or a checkpoint on the right. There is no voiceover or audio — reading pace is derived deterministically from the transcript, and every animation is driven by the same timeline.
 
 ## What is inside
 
-- **17 chapters across 3 levels — 112 guided sections**
-  - `L1 Foundations` (5 chapters) — cluster anatomy, API objects, pods, labels/selectors/namespaces, declarative kubectl workflow
-  - `L2 Operator` (7 chapters) — Deployments/rollouts, Services, Ingress/Gateway, ConfigMaps/Secrets/volumes, probes, scheduling/QoS, StatefulSets/storage
-  - `L3 Architect` (5 chapters) — pod networking/DNS/NetworkPolicy, RBAC/admission, observability, HA/etcd/upgrades, GitOps/progressive delivery
-  - 88 concept sections + 7 embedded hands-on lab sections + 17 chapter checkpoints
-- **Guided chapter player**
-  - Deterministic pseudo-timing from transcript word/character counts; words highlight at reading pace
-  - Animated, syntax-highlighted code panel: frames reveal lines, focus lines (unrelated lines dim), annotate steps, and can morph to a replacement snapshot
-  - Step-driven SVG diagrams (one per chapter) whose nodes/edges follow the section; nodes are clickable for details
-  - Transport controls: play/pause, previous/next section, animation step forward/back, restart, first/last, home, scrubber with step markers
-  - Outline drawer with chapter objectives, section list, completion state and kubectl command reference
-  - Keyboard-first: `Space` play/pause, `↓`/`j` next block (section), `↑`/`k` previous block, `→`/`←` next/previous animation step inside the block, `r` restart, `g g` first, `G`/`End` last, `Home` first, `g h` home, `?` shortcut help
-  - `prefers-reduced-motion`: no timers; `Space`/Play becomes a manual step control and transitions are instant
-  - Progress persists in `localStorage` per section and per chapter; the cover shows completion meters and a Continue target
-- **Embedded interactive demos**
-  - Labels chapter includes a selector playground where you edit pod labels and switch selector expressions
-  - Rollout, Service & Ingress, Probe, Scheduler, Resources/QoS and NetworkPolicy labs are embedded directly inside their chapters (Scheduling embeds both Scheduler and Resources labs)
-- **6 standalone live labs** at `#/labs` — Scheduler, Rollout, Service & Ingress, Probes, Resources & QoS, NetworkPolicy
-- **Checkpoints** — one question per chapter with explanations; a correct answer marks the chapter complete
+- **17 chapters across 3 levels — 156 sections**
+  - `Foundations` — cluster anatomy, objects/reconciliation, Pods, labels/selectors/namespaces, declarative kubectl workflow
+  - `Operator` — Deployments/rollouts, Services, Ingress/Gateway, ConfigMaps/Secrets, probes, resources/scheduling, StatefulSets/storage
+  - `Architect` — pod networking/DNS/NetworkPolicy, RBAC/admission, observability, HA/etcd/upgrades, GitOps/progressive delivery
+  - **132 content micro-sections** (average ~21 words, longest 33, hard cap ~70), **57 code scenes** with 2–3 word-synced steps, **7 embedded lab sections**, **17 checkpoints**
+- **Minimal chapter player**
+  - One monospace system (local Commit Mono), near-black `#000` ground, warm off-white `#f1efe8`, hairline `#222` borders, one restrained blue accent for active state, cursor and syntax keys; no cards, gradients, shadows or swatches
+  - Word-by-word spring opacity + soft blue glow on the active word while playing; smooth auto-scroll; click a word to seek, click a section to jump, click the active section background to toggle play
+  - Code panel with local syntax highlighting, FLIP line layout, reveal/morph snapshots, focus dimming + blue line marker, inline cursor, annotations, step dots and copy
+  - Step-driven SVG diagrams; fit-to-screen on mobile with an intentional Zoom/Fit pan control (no clipped initial view)
+  - Slim transport bar: restart, play/pause, scrubber with step marks, animation-step arrows, previous/next block, first/last, home
+  - Minimal top title bar with outline popover (sections + kubectl reference) and keyboard popover; completion ring + particle burst (no audio)
+  - `prefers-reduced-motion`: no timers, instant transitions, a static dot grid, no confetti; Space/Play becomes a manual step control
+  - Progress persists locally: per-section completion, chapter completion via checkpoint, last section, quiz choice
+- **Cover** — narrow centered column like Effect Institute: rotating circular Kubernetes wordmark over a pulsing dot grid, rotating one-line intro, chapter rows with `done/total` + progress ring, Continue button, three level groups, slim footer with reset
+- **6 interactive labs** — Scheduler, Rollout, Service & Ingress, Probes, Resources & QoS, NetworkPolicy; embedded in chapters and available standalone at `#/labs`
+- **Checkpoints** — one question per chapter with an explanation; a correct answer marks the chapter complete and triggers the celebration effect
 
-## How a chapter works
+## Keyboard
 
-```text
-┌ chapterbar: crumb · level · progress · outline ──────────────────────────────┐
-├───────────────────────────────┬──────────────────────────────────────────────┤
-│ transcript (scrollable)       │ code / YAML panel (morph + focus + notes)    │
-│  · active word highlighted    │ selector demo or live lab when applicable    │
-│  · click a section or word    │ step-driven SVG diagram (clickable nodes)    │
-│  · completed sections marked  │ kubectl reference (collapsible)              │
-├───────────────────────────────┴──────────────────────────────────────────────┤
-│ transport: scrubber + beat markers · Home « ‹ Play › » ↺ −1 +1 ?            │
-└──────────────────────────────────────────────────────────────────────────────┘
-```
-
-There is no audio. `src/guide/transcript.ts` splits each section transcript into timed words (length + punctuation based) and resolves each code step's `at` phrase to a word start time. Code frames, transcript highlight and beat navigation share that same timeline. Steps can run automatically while playing or be jumped manually. On small screens the layout stacks code/demo above the transcript with a sticky transport bar.
+| Key | Action |
+| --- | --- |
+| `Space` | play / pause (or advance one beat in reduced-motion mode) |
+| `↑` / `k` | previous block (section) |
+| `↓` / `j` | next block (section) |
+| `←` / `→` | previous / next animation step (also `Alt` + arrows) |
+| `r` | restart current block |
+| `g g` / `Home` | first block |
+| `G` / `End` | last block |
+| `g h` | go home |
+| `?` | toggle keyboard popover |
+| `Esc` | close outline / keyboard popover |
 
 ## Routes
 
-Hash routing keeps the static build portable under GitHub Pages or any subpath:
+Hash routing keeps the static build portable on GitHub Pages:
 
-- `#/` — cover: chapters grouped by level, progress, Continue, labs, reset
-- `#/lesson/<chapter-id>` — open a chapter (resumes the last visited section for that chapter)
-- `#/lesson/<chapter-id>/<section-id>` — deep link to a section (checkpoint is `checkpoint`, labs use their section ids)
-- `#/labs` — all labs · `#/labs/<lab-id>` — standalone lab
-
-`#/chapter/<chapter-id>` is accepted as an alias.
+- `#/` — cover
+- `#/lesson/<chapter-id>` — resume a chapter (last visited section if known, else first)
+- `#/lesson/<chapter-id>/<section-id>` — deep link (`checkpoint`, lab ids, etc.)
+- `#/labs` — lab index · `#/labs/<lab-id>` — standalone lab
+- `#/chapter/<chapter-id>` — accepted alias
 
 ## Commands
 
@@ -61,64 +55,70 @@ Hash routing keeps the static build portable under GitHub Pages or any subpath:
 npm install
 npm run dev            # Vite dev server
 npm run typecheck      # tsc --noEmit
-npm run build          # typecheck + Vite production build to dist/
+npm run check:content  # word caps, trigger phrases, step counts, visuals
+npm run build          # typecheck + Vite production build
 npm run preview        # serve dist/
-npm run test:e2e       # build + Playwright smoke suite (desktop 1440×1000 + mobile 390×844)
+npm run test:e2e       # content check + build + Playwright (desktop 1440×1000 + mobile 390×844)
 ```
 
-Local Playwright note: on NixOS the bundled headless shell may lack system libraries. `playwright.config.ts` automatically uses `/run/current-system/sw/bin/chromium` when present, or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chromium`. CI installs Playwright's Chromium with `npx playwright install --with-deps chromium`.
+Local Playwright on NixOS: `playwright.config.ts` uses `/run/current-system/sw/bin/chromium` when present, or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE`. CI installs Chromium with `npx playwright install --with-deps chromium`.
 
 ## Architecture
 
 ```text
 src/
-  App.tsx                  hash routes, progress wiring, topbar/footer
-  book.ts                  book identity (title, keys, accent #4F8BFF)
+  App.tsx                  hash routes + progress wiring
+  book.ts                  title, links, progress key, default accent #4F8BFF
   content/
     types.ts               Chapter, Section, CodeScene/CodeStep, DiagramSpec, Checkpoint
-    levels.ts              L1/L2/L3 metadata
+    dsl.ts                 code(), codeSection(), diagramSection(), demoSection(), labSection(), checkpointSection()
+    levels.ts              Foundations / Operator / Architect
     diagrams.ts            17 hand-authored step-driven SVG diagram specs
-    chapters/              17 chapter data files + index.ts (source of truth)
+    chapters/              17 chapter data files (source of truth) + index.ts
   guide/
-    transcript.ts          transcript parsing, deterministic word timing, step-time resolution
-    highlight.ts           local per-line tokenizer (YAML, bash, Go/JSON, plain)
+    transcript.ts          transcript parsing, deterministic word timing, phrase -> step time
+    highlight.ts           local tokenizer (YAML, bash, Go/JSON, plain)
   hooks/
-    useChapterPlayer.ts    timeline clock, play/pause, sections, steps, completion
-    useHashRoute.ts        hash router incl. deep-linked section
-    useProgress.ts         localStorage schema: completed, sections, quiz, last
+    useChapterPlayer.ts    timeline clock, play/pause, block/step navigation, completion
+    useHashRoute.ts        hash router with deep-linked section
+    useProgress.ts         localStorage: completed, sections, quiz, last
     usePrefersReducedMotion.ts
-    useAccent.ts           accent swatches (default #4F8BFF)
   components/
-    Home.tsx               cover with WaveField, chapter progress, Continue
-    ChapterPlayer.tsx      split layout, outline, keyboard shortcuts, transport
-    Transcript.tsx         scrolling transcript with active-word highlighting
-    CodePanel.tsx          frames, focus/dim, annotations, copy, local highlighting
-    ChapterDiagram.tsx     step-driven SVG diagram with clickable nodes
+    Home.tsx               cover: DotGrid, RingBadge, RotatingIntro, chapter rows, Continue
+    Topbar.tsx             minimal site bar (title, Chapters, Labs, GitHub)
+    ChapterPlayer.tsx      split shell, title bar, outline/keys popovers, transport, celebration
+    Transcript.tsx         memoized rows, motion word highlight, smooth scroll
+    CodePanel.tsx          FLIP lines, syntax colours, focus dim, cursor, annotations, copy
+    ChapterDiagram.tsx     step SVG, clickable nodes, fit/zoom on mobile
     SelectorDemo.tsx       embedded label-selector playground
-    CheckpointQuiz.tsx     checkpoint question + explanation
-    Labs.tsx               lab index/page + LabEmbed (used inside chapters)
-    RichText.tsx, Topbar.tsx, WaveField.tsx
-  labs/                    6 interactive lab components + labs.css + registry
-  styles.css               tokens, cover, chapter player, components + lab helpers
+    CheckpointQuiz.tsx     checkpoint + explanation
+    Labs.tsx               LabEmbed + lab index/page
+    DotGrid.tsx            ambient 2D canvas dot grid (static under reduced motion)
+    RingBadge.tsx          rotating circular wordmark
+    ProgressRing.tsx       animated chapter progress ring
+    Celebration.tsx        completion ring/flash/particles (no audio)
+    Icons.tsx, RichText.tsx
+  labs/                    6 lab components + labs.css + registry + types
+  styles.css               tokens, site column, cover, chapter player, components, lab helpers
+  assets/fonts/            CommitMono-Variable.woff2 + CommitMono-LICENSE.txt (MIT)
 tests/smoke.spec.ts        Playwright smoke coverage (desktop + mobile)
 ```
 
-No Three.js, React Three Fiber, Drei or 3D stage engine remains. The only canvas is the cover's 2D `WaveField`. Fonts (OpenMono, Inter) are local `.woff2` files; syntax highlighting is local.
+No Three.js/WebGL. Animations use `motion` (Framer Motion) plus CSS; the only canvas is the 2D ambient dot grid. No runtime CDN requests.
 
-## Content model & rules
+## Content rules
 
-Each chapter in `src/content/chapters/*.ts` is a `Chapter`:
+- Each chapter file exports a `Chapter` built from helpers in `src/content/dsl.ts`.
+- **Prose is the product**: one idea per section, usually 1–3 short sentences, target 15–40 words, hard cap ~70. No bullet dumps, "key points" blocks, roadmaps or reference paragraphs in transcripts. Intuition first, then the YAML or diagram.
+- Code scenes sync to a few key words (`step.at` must exist in the transcript; verify after edits). Use 1–4 clear steps per scene: `focus` line substrings, `cursor` text, `source` replacement for morphs, `annotation` as a short caption. No 20-step dumps.
+- Diagram-only sections set `diagramStep` to a step index in `src/content/diagrams.ts` (steps are 0-based).
+- Lab sections use `labSection(id, title, transcript, labId)` with a short transcript; checkpoints use `checkpointSection()`.
+- Keep all 17 chapters, 3 levels, 6 labs, checkpoints and the `commands` arrays. Keep technical claims accurate.
+- No audio files, speech synthesis, TTS, or fake voiceover UI. Timing stays deterministic and reduced-motion safe.
+- UI stays minimal: no hero marketing copy, stats rows, color swatches, cards, heavy borders, or numbered pills. One mono typography system.
 
-- `id`, `order`, `level`, `concept`, `title`, `subtitle`, `minutes`, `objectives`, `commands`, `checkpoint`, optional `labId`
-- `sections[]`: `id`, `title`, `kicker`, `transcript` (paragraphs with `**bold**`, `*italic*`, `` `code` ``), optional `code` scene, optional `demo`/`labId`/`checkpoint`
-- A `code` scene has `lang`, `label`, `source`, optional `baseReveal`, and `steps[]` with `at` (a phrase that exists in the transcript), optional `occurrence`, `source` (replace/morph the code), `reveal`, `focus` (line substrings), and `annotation`
-- `src/content/diagrams.ts` holds one `DiagramSpec` per chapter (`nodes`, `edges`, `steps`). Section index maps to diagram step; lab/checkpoint sections clamp to the last step or show an overview when extended
-- Keep sections short, preserve factual accuracy, keep `at` phrases verbatim in the transcript, and give every code scene steps that reveal/focus something meaningful
-- Lab sections (`labId` set) and checkpoints (`checkpoint: true`) carry no code; they render the lab/quiz in the right pane
-- No audio files, speech synthesis, TTS or fake voiceover UI; timing stays deterministic and reduced-motion safe
-
-After editing content, run `npm run typecheck` and `npm run test:e2e`. When adding a chapter, add its `DiagramSpec` and register the chapter in `src/content/chapters/index.ts`; when adding a step, make sure the trigger phrase appears in the transcript.
+Validate content after edits with `npm run check:content`: it enforces the word cap, checks that every `at`/`cursor`/`focus` matches, requires 1–4 steps per code scene and ensures every section has a visual. It prints chapter/section counts and the average/longest prose length.
 
 ## Deploy
 
-`.github/workflows/deploy.yml` runs on pushes to `main` and pull requests: `npm ci`, `npm run typecheck`, `npm run build`, installs Chromium and runs the Playwright smoke suite; only a green `main` run uploads the Pages artifact and deploys. The portfolio's Study Books landing page links here via `https://abeb.tech/study/kubernetes/`.
+`.github/workflows/deploy.yml` runs on pushes to `main` and pull requests: `npm ci`, `npm run typecheck`, `npm run build`, installs Chromium, runs the Playwright smoke suite, and only a green `main` run uploads the Pages artifact and deploys.

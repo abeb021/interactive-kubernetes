@@ -2,33 +2,24 @@
 
 - **Baseline branch:** `main`. Keep it green at all times.
 - **Parallel work uses branches + git worktrees.** Never let two agents edit the same checkout.
-  ```bash
-  git worktree add .worktrees/<topic> -b feat/<topic>
-  # work inside .worktrees/<topic>, commit there
-  ```
 - **One topic per branch** (`feat/<topic>`, `fix/<topic>`, `docs/<topic>`). Keep commits scoped to owned paths.
-- **Integrate with merge commits**, not fast-forwards:
-  ```bash
-  git checkout main
-  git merge --no-ff feat/<topic>
-  npm run typecheck
-  npm run test:e2e
-  git push origin main
-  git worktree remove .worktrees/<topic>
-  ```
 - **Before merging:** run `npm run typecheck`, `npm run build`, and `npm run test:e2e`; resolve overlaps in shared content/registries in the merge commit.
 - **Ownership boundaries:**
-  - `src/content/**` — chapters, diagrams, levels, content types (lesson content)
+  - `src/content/**` — chapters, diagrams, levels, content types, DSL helpers
   - `src/guide/**` — transcript timing/parser and syntax highlighter
-  - `src/components/**` + `src/hooks/**` + `src/styles.css` — shell and chapter player
+  - `src/components/**` + `src/hooks/**` + `src/styles.css` — site shell and chapter player
   - `src/labs/**` — six interactive simulators (keep standalone pages and embedded use working)
   - `tests/**` + `playwright.config.ts` — smoke coverage
+- **Design rules (Effect-Institute minimal):**
+  - Near-black `#000`, warm off-white `#f1efe8`, hairline `#222` borders, one monospace system (local Commit Mono, MIT), one restrained blue accent (`#7aa2ff` / `#4f8bff`) for active state, cursor and syntax.
+  - No audio/voiceover/TTS/placeholders. Timing is deterministic from transcript length/punctuation; `prefers-reduced-motion` uses no timers, instant transitions and manual stepping.
+  - No Three.js/WebGL, no runtime CDN/external fonts. Animations use `motion` + CSS; the only canvas is the 2D ambient dot grid.
+  - No hero stats/KPI rows, color swatches, cards, shadows, gradients, uppercase eyebrow clutter or numbered pills. Cover is a narrow centered column: tiny top bar, rotating wordmark badge over dot grid, one-line rotating intro, chapter rows with `done/total` + progress ring, Continue, footer.
+  - Keep one light theme only (dark), default accent blue, hash routes (`#/`, `#/lesson/<id>[/<section>]`, `#/labs`, `#/labs/<id>`).
+- **Keyboard mapping (keep stable):** `ArrowLeft`/`ArrowRight` = animation step back/forward (also `Alt`+arrows); `ArrowUp`/`ArrowDown` and `k`/`j` = previous/next block; `Space` play/pause; `r` restart; `g g` first; `G`/`End` last; `Home` first; `g h` home; `?` shortcuts; `Esc` close popovers. Never hijack keys while an input/select/textarea is focused.
 - **Content rules:**
-  - No voiceover, audio files, speech synthesis, TTS, or fake audio UI. Timing is deterministic from transcript length/punctuation.
-  - Every chapter keeps multiple sections; code/YAML scenes need step annotations and transcript-verbatim `at` phrases; every chapter has a `DiagramSpec` and a checkpoint.
-  - Preserve factual accuracy and the full 17-chapter curriculum; keep all 6 labs functional (labs are embedded in chapters and listed at `#/labs`).
-  - No Three.js / R3F / Drei or other 3D stage engine; no runtime CDN or external font fetches. Keep local OpenMono/Inter fonts and default accent `#4F8BFF`.
-  - Preserve hash routes (`#/`, `#/lesson/<id>[/<section>]`, `#/labs`, `#/labs/<id>`) for GitHub Pages.
-  - Respect `prefers-reduced-motion` (no timers, instant transitions) and keep keyboard shortcuts working outside form controls.
+  - Rewrite prose short and human: one idea per section, 1–3 sentences, ~15–40 words (hard cap ~70). No key-point dumps, bullet walls, roadmaps or reference text in transcripts; intuition first, then code/diagram.
+  - Every section has a visual: code scene, diagram step, selector demo, lab or checkpoint. Code scenes sync 1–4 steps to words that exist verbatim in the transcript; use `focus`, `cursor`, `source` morphs and short `annotation` captions. Keep technical claims accurate and preserve all 17 chapters, 3 levels, 6 labs, checkpoints and `commands`.
+  - When editing content run `npm run check:content` (word cap, trigger phrases, step counts, visuals) and `npm run test:e2e`.
 - **CI:** `.github/workflows/deploy.yml` runs typecheck, build, and Playwright before Pages upload; do not weaken these gates.
 - Do not commit `node_modules/`, `dist/`, `.worktrees/`, `test-results/`, `playwright-report/`, or local caches.

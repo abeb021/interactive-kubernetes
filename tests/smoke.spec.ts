@@ -57,14 +57,14 @@ test.describe('interactive-kubernetes smoke', () => {
     await expect(page.getByTestId('code-step-count')).toHaveText('step 0/4');
 
     // Keyboard step forward/back.
-    await page.keyboard.press('Alt+ArrowRight');
+    await page.keyboard.press('ArrowRight');
     await expect(code).toHaveAttribute('data-frame', '1');
     await expect(page.getByTestId('code-step-count')).toHaveText('step 1/4');
     await expect(page.locator('.code-annotation')).toContainText('Authentication answers who');
     await expect(page.locator('.code-line.is-focused').first()).toBeVisible();
     await expect(page.locator('.code-line.is-dim').first()).toBeVisible();
 
-    await page.keyboard.press('Alt+ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
     await expect(code).toHaveAttribute('data-frame', '0');
 
     // On-panel step buttons.
@@ -85,6 +85,13 @@ test.describe('interactive-kubernetes smoke', () => {
     await page.waitForTimeout(500);
     await expect(page.getByTestId('beat-readout')).toHaveText(beatPaused);
     expect(beatPaused).not.toBe(beatBefore);
+
+    // Up/down change block (section); left/right stay inside the current block.
+    await page.keyboard.press('ArrowDown');
+    await expect(page.locator('.right-head h2')).toHaveText('etcd persists the desired state');
+    await expect(page).toHaveURL(/etcd-persists-the-desired-state$/);
+    await page.keyboard.press('ArrowUp');
+    await expect(page.locator('.right-head h2')).toHaveText('kubectl apply hits the API server');
 
     // Section navigation with j / k, buttons, and active word highlighting.
     await page.keyboard.press('j');

@@ -135,7 +135,6 @@ export function ChapterPlayer({
         return;
       }
 
-      const interactive = Boolean(target?.closest?.('button, a, [role="button"], summary, label'));
       const interactiveControl = Boolean(target?.closest?.('button, [role="button"], summary'));
 
       if (event.key === ' ' || event.code === 'Space') {
@@ -176,14 +175,22 @@ export function ChapterPlayer({
         firstSection();
         return;
       }
-      if (event.key === 'j' || event.key === 'ArrowDown' || event.key === 'ArrowRight') {
-        if (interactive && event.key === 'ArrowRight') return;
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        stepForward();
+        return;
+      }
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        stepBack();
+        return;
+      }
+      if (event.key === 'j' || event.key === 'ArrowDown') {
         event.preventDefault();
         nextSection();
         return;
       }
-      if (event.key === 'k' || event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
-        if (interactive && event.key === 'ArrowLeft') return;
+      if (event.key === 'k' || event.key === 'ArrowUp') {
         event.preventDefault();
         prevSection();
         return;
@@ -519,11 +526,11 @@ export function ChapterPlayer({
             type="button"
             className="ctrl-btn"
             data-testid="prev-section"
-            title="Previous section (k / ↑)"
+            title="Previous block (↑ / k)"
             aria-label="Previous section"
             onClick={prevSection}
           >
-            ‹
+            ↑
           </button>
           <button
             type="button"
@@ -540,11 +547,11 @@ export function ChapterPlayer({
             type="button"
             className="ctrl-btn"
             data-testid="next-section"
-            title="Next section (j / ↓)"
+            title="Next block (↓ / j)"
             aria-label="Next section"
             onClick={nextSection}
           >
-            ›
+            ↓
           </button>
           <button
             type="button"
@@ -570,21 +577,21 @@ export function ChapterPlayer({
             type="button"
             className="ctrl-btn"
             data-testid="step-back"
-            title="Previous animation step (Alt + ←)"
+            title="Previous animation step (←)"
             aria-label="Previous animation step"
             onClick={stepBack}
           >
-            −1
+            ←
           </button>
           <button
             type="button"
             className="ctrl-btn"
             data-testid="step-forward"
-            title="Next animation step (Alt + →)"
+            title="Next animation step (→)"
             aria-label="Next animation step"
             onClick={stepForward}
           >
-            +1
+            →
           </button>
           <button
             type="button"
@@ -608,9 +615,9 @@ export function ChapterPlayer({
             </div>
             <dl>
               <div><dt><kbd>Space</kbd></dt><dd>play / pause (or step in reduced-motion mode)</dd></div>
-              <div><dt><kbd>j</kbd> / <kbd>↓</kbd></dt><dd>next section</dd></div>
-              <div><dt><kbd>k</kbd> / <kbd>↑</kbd></dt><dd>previous section</dd></div>
-              <div><dt><kbd>Alt</kbd> + <kbd>←</kbd> / <kbd>→</kbd></dt><dd>previous / next animation step</dd></div>
+              <div><dt><kbd>↓</kbd> / <kbd>j</kbd></dt><dd>next block (section)</dd></div>
+              <div><dt><kbd>↑</kbd> / <kbd>k</kbd></dt><dd>previous block (section)</dd></div>
+              <div><dt><kbd>←</kbd> / <kbd>→</kbd></dt><dd>previous / next animation step in this block</dd></div>
               <div><dt><kbd>r</kbd></dt><dd>restart section</dd></div>
               <div><dt><kbd>g</kbd> <kbd>g</kbd> / <kbd>G</kbd></dt><dd>first / last section (Home / End)</dd></div>
               <div><dt><kbd>g</kbd> <kbd>h</kbd></dt><dd>go to chapters home</dd></div>

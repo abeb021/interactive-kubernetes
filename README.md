@@ -19,7 +19,7 @@ Built with Vite + React + TypeScript. No backend, no account, no runtime CDN req
   - Step-driven SVG diagrams (one per chapter) whose nodes/edges follow the section; nodes are clickable for details
   - Transport controls: play/pause, previous/next section, animation step forward/back, restart, first/last, home, scrubber with step markers
   - Outline drawer with chapter objectives, section list, completion state and kubectl command reference
-  - Keyboard-first: `Space` play/pause, `j`/`↓` next section, `k`/`↑` previous section, `Alt+←`/`Alt+→` animation step, `r` restart, `g g` first, `G`/`End` last, `Home` first, `g h` home, `?` shortcut help
+  - Keyboard-first: `Space` play/pause, `↓`/`j` next block (section), `↑`/`k` previous block, `→`/`←` next/previous animation step inside the block, `r` restart, `g g` first, `G`/`End` last, `Home` first, `g h` home, `?` shortcut help
   - `prefers-reduced-motion`: no timers; `Space`/Play becomes a manual step control and transitions are instant
   - Progress persists in `localStorage` per section and per chapter; the cover shows completion meters and a Continue target
 - **Embedded interactive demos**

@@ -244,6 +244,24 @@ export function useChapterPlayer({
     [seek],
   );
 
+  const scrollDrive = useCallback(
+    (index: number, ms: number) => {
+      playingRefSync(false);
+      const clampedIndex = Math.max(0, Math.min(sections.length - 1, index));
+      if (clampedIndex !== sectionIndexRef.current) {
+        if (timeRef.current >= timelineRef.current.duration - 60) {
+          markDone(sectionRef.current.id);
+        }
+        const next = sections[clampedIndex];
+        sectionIndexRef.current = clampedIndex;
+        setSectionIndex(clampedIndex);
+        onLastRef.current(chapter.id, next.id);
+      }
+      syncTime(Math.max(0, ms));
+    },
+    [chapter.id, markDone, sections, syncTime],
+  );
+
   const beatIndex = stepIndexAt(timeline.stepTimes, timeMs);
   const frameIndex = codeFrameAt(timeline.codeStepTimes, timeMs);
   const sectionComplete = Boolean(doneSections[section.id]);
@@ -276,6 +294,7 @@ export function useChapterPlayer({
     stepForward,
     stepBack,
     wordSeek,
+    scrollDrive,
   };
 }
 

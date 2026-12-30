@@ -86,6 +86,7 @@ export function ChapterPlayer({
     stepForward,
     stepBack,
     wordSeek,
+    scrollDrive,
   } = controller;
 
   const [outlineOpen, setOutlineOpen] = useState(false);
@@ -431,7 +432,9 @@ export function ChapterPlayer({
               reducedMotion={reducedMotion}
               onSelectSection={goToSection}
               onTogglePlay={togglePlay}
+              onPause={pause}
               onWordSeek={wordSeek}
+              onScrollDrive={scrollDrive}
             />
 
             <footer className="chapter-transport" data-testid="player-controls">

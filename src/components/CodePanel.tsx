@@ -261,7 +261,7 @@ export function CodePanel({
               exit={reducedMotion ? undefined : { opacity: 0 }}
               transition={reducedMotion ? { duration: 0 } : { duration: 0.16 }}
             >
-              Space to play · ← → step · ↑ ↓ block
+              Scroll to read · Space play · ← → step · ↑ ↓ block
             </motion.div>
           )}
         </AnimatePresence>

@@ -189,7 +189,9 @@ export function Transcript({
   reducedMotion,
   onSelectSection,
   onTogglePlay,
+  onPause,
   onWordSeek,
+  onScrollDrive,
 }: {
   sections: Section[];
   sectionIndex: number;
@@ -199,10 +201,18 @@ export function Transcript({
   reducedMotion: boolean;
   onSelectSection: (index: number) => void;
   onTogglePlay: () => void;
+  onPause: () => void;
   onWordSeek: (timeMs: number) => void;
+  onScrollDrive: (index: number, timeMs: number) => void;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const firstScroll = useRef(true);
+  const sectionIndexRef = useRef(sectionIndex);
+  const programmaticUntil = useRef(0);
+  const lastUserScroll = useRef(0);
+  const skipAutoScroll = useRef(false);
+  const scrollRaf = useRef<number | null>(null);
+  sectionIndexRef.current = sectionIndex;
   const timelines = useMemo(() => sections.map((section) => buildTimeline(section)), [sections]);
   const activeTimeline = timelines[Math.min(sectionIndex, timelines.length - 1)];
   const activeWordIndex = activeTimeline ? activeWordIndexAt(activeTimeline.parsed, timeMs) : -1;
@@ -222,6 +232,11 @@ export function Transcript({
   useEffect(() => {
     const container = scrollRef.current;
     if (!container) return;
+    if (skipAutoScroll.current) {
+      skipAutoScroll.current = false;
+      firstScroll.current = false;
+      return;
+    }
     const isScrollable = container.scrollHeight > container.clientHeight + 24;
     if (!isScrollable) {
       firstScroll.current = false;
@@ -234,12 +249,86 @@ export function Transcript({
     const desired = container.scrollTop + (tRect.top - cRect.top) - 16;
     const immediate = firstScroll.current || reducedMotion;
     firstScroll.current = false;
+    programmaticUntil.current = performance.now() + (immediate ? 120 : 700);
     container.scrollTo({ top: Math.max(0, desired), behavior: immediate ? 'auto' : 'smooth' });
   }, [sectionIndex, reducedMotion]);
+
+  // Scrolling the transcript is reading: it drives the active block, word highlight and code steps.
+  useEffect(() => {
+    const container = scrollRef.current;
+    if (!container) return;
+    const onScroll = () => {
+      if (performance.now() < programmaticUntil.current) return;
+      lastUserScroll.current = performance.now();
+      if (scrollRaf.current !== null) return;
+      scrollRaf.current = window.requestAnimationFrame(() => {
+        scrollRaf.current = null;
+        const rows = Array.from(container.querySelectorAll<HTMLElement>('[data-section-index]'));
+        if (!rows.length) return;
+        const containerScrollable = container.scrollHeight > container.clientHeight + 24;
+        let index = -1;
+        let top = 0;
+        let height = 1;
+        let scrollPos = 0;
+        let readingLine = 0;
+        if (containerScrollable) {
+          const cRect = container.getBoundingClientRect();
+          readingLine = Math.min(72, container.clientHeight * 0.18);
+          scrollPos = container.scrollTop;
+          for (const row of rows) {
+            const i = Number(row.dataset.sectionIndex);
+            const rect = row.getBoundingClientRect();
+            const elTop = container.scrollTop + rect.top - cRect.top;
+            if (elTop <= scrollPos + readingLine + 1) {
+              index = i;
+              top = elTop;
+              height = Math.max(1, rect.height);
+            }
+          }
+        } else {
+          readingLine = Math.min(120, window.innerHeight * 0.28);
+          scrollPos = window.scrollY;
+          for (const row of rows) {
+            const i = Number(row.dataset.sectionIndex);
+            const rect = row.getBoundingClientRect();
+            const elTop = rect.top + window.scrollY;
+            if (elTop <= scrollPos + readingLine + 1) {
+              index = i;
+              top = elTop;
+              height = Math.max(1, rect.height);
+            }
+          }
+        }
+        if (index < 0) return;
+        if (index !== sectionIndexRef.current) skipAutoScroll.current = true;
+        const duration = timelines[index]?.duration ?? 0;
+        const progress = Math.max(0, Math.min(1, (scrollPos - top) / Math.max(1, height - readingLine)));
+        onScrollDrive(index, progress * duration);
+      });
+    };
+    const onUserInput = () => {
+      programmaticUntil.current = 0;
+      onPause();
+    };
+    container.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    container.addEventListener('wheel', onUserInput, { passive: true });
+    container.addEventListener('touchstart', onUserInput, { passive: true });
+    container.addEventListener('pointerdown', onUserInput, { passive: true });
+    return () => {
+      container.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scroll', onScroll);
+      container.removeEventListener('wheel', onUserInput);
+      container.removeEventListener('touchstart', onUserInput);
+      container.removeEventListener('pointerdown', onUserInput);
+      if (scrollRaf.current !== null) window.cancelAnimationFrame(scrollRaf.current);
+    };
+  }, [onPause, onScrollDrive, timelines]);
 
   // Follow the spoken word smoothly without jumping on every frame.
   useEffect(() => {
     if (activeWordIndex < 0) return;
+    if (performance.now() - lastUserScroll.current < 700) return;
     const container = scrollRef.current;
     if (!container) return;
     if (container.scrollHeight <= container.clientHeight + 24) return;
@@ -253,6 +342,7 @@ export function Transcript({
     if (wRect.top < topGuard) delta = wRect.top - topGuard - 30;
     else if (wRect.bottom > bottomGuard) delta = wRect.bottom - bottomGuard + 30;
     if (delta !== 0) {
+      programmaticUntil.current = performance.now() + 500;
       container.scrollTo({
         top: Math.max(0, container.scrollTop + delta),
         behavior: reducedMotion ? 'auto' : 'smooth',

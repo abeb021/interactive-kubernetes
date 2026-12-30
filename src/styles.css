@@ -1013,7 +1013,7 @@ kbd {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 8px 0 30vh;
+  padding: 8px 0 85vh;
   scrollbar-width: none;
 }
 .tx-scroll::-webkit-scrollbar {
@@ -2064,7 +2064,7 @@ kbd {
   .tx-scroll {
     flex: none;
     overflow: visible;
-    padding: 0 0 6px;
+    padding: 0 0 85vh;
   }
   .tx-row {
     max-width: none;

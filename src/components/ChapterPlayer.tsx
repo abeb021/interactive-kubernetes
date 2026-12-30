@@ -10,6 +10,7 @@ import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import type { ProgressState } from '../hooks/useProgress';
 import { LABS } from '../labs/registry';
 import { BOOK } from '../book';
+import { sound } from '../lib/sound';
 import { Celebration } from './Celebration';
 import { ChapterDiagram } from './ChapterDiagram';
 import { CheckpointQuiz } from './CheckpointQuiz';
@@ -29,6 +30,7 @@ import {
 } from './Icons';
 import { LabEmbed } from './Labs';
 import { SelectorDemo } from './SelectorDemo';
+import { SoundToggle } from './SoundToggle';
 import { Transcript } from './Transcript';
 
 export function ChapterPlayer({
@@ -129,6 +131,22 @@ export function ChapterPlayer({
     }
   }, [sectionIndex, reducedMotion]);
 
+  // Effect-style synth cues: navigation tick on block change, pentatonic note on beat change.
+  const soundSectionRef = useRef(sectionIndex);
+  const soundBeatRef = useRef(beatIndex);
+  useEffect(() => {
+    if (soundSectionRef.current !== sectionIndex) {
+      soundSectionRef.current = sectionIndex;
+      soundBeatRef.current = beatIndex;
+      sound.play('nav');
+      return;
+    }
+    if (soundBeatRef.current !== beatIndex) {
+      soundBeatRef.current = beatIndex;
+      sound.play('step');
+    }
+  }, [beatIndex, sectionIndex]);
+
   // Completion celebration when a section finishes or the chapter is passed.
   useEffect(() => {
     if (!burst) return;
@@ -138,18 +156,24 @@ export function ChapterPlayer({
 
   const doneCountRef = useRef(doneCount);
   useEffect(() => {
-    if (doneCount > doneCountRef.current && !reducedMotion) {
-      burstKey.current += 1;
-      setBurst({ key: burstKey.current, kind: 'section' });
+    if (doneCount > doneCountRef.current) {
+      sound.play('complete');
+      if (!reducedMotion) {
+        burstKey.current += 1;
+        setBurst({ key: burstKey.current, kind: 'section' });
+      }
     }
     doneCountRef.current = doneCount;
   }, [doneCount, reducedMotion]);
 
   const chapterCompleteRef = useRef(chapterComplete);
   useEffect(() => {
-    if (chapterComplete && !chapterCompleteRef.current && !reducedMotion) {
-      burstKey.current += 1;
-      setBurst({ key: burstKey.current, kind: 'chapter' });
+    if (chapterComplete && !chapterCompleteRef.current) {
+      sound.play('success');
+      if (!reducedMotion) {
+        burstKey.current += 1;
+        setBurst({ key: burstKey.current, kind: 'chapter' });
+      }
     }
     chapterCompleteRef.current = chapterComplete;
   }, [chapterComplete, reducedMotion]);
@@ -324,6 +348,7 @@ export function ChapterPlayer({
             >
               <KeyboardIcon size={16} />
             </button>
+            <SoundToggle className="topbar-icon-btn" />
             <a
               className="topbar-link"
               href={BOOK.repoUrl}

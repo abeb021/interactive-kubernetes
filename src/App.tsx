@@ -8,6 +8,7 @@ import { CHAPTERS, CHAPTERS_BY_ID } from './content/chapters';
 import { useHashRoute } from './hooks/useHashRoute';
 import { useProgress } from './hooks/useProgress';
 import { LABS } from './labs/registry';
+import { sound } from './lib/sound';
 
 function NotFound({ message }: { message: string }) {
   return (
@@ -31,6 +32,8 @@ function NotFound({ message }: { message: string }) {
 export default function App() {
   const route = useHashRoute();
   const progress = useProgress();
+
+  useEffect(() => sound.attach(), []);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });

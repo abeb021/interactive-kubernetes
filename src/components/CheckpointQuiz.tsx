@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Chapter } from '../content/types';
 import { RichText } from './RichText';
+import { sound } from '../lib/sound';
 
 export function CheckpointQuiz({
   chapter,
@@ -34,6 +35,8 @@ export function CheckpointQuiz({
     setChecked(true);
     if (selected === checkpoint.answer) {
       onPass(chapter.id);
+    } else {
+      sound.play('error');
     }
   };
 

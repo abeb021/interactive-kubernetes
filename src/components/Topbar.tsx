@@ -1,4 +1,5 @@
 import { BOOK } from '../book';
+import { SoundToggle } from './SoundToggle';
 
 export function Topbar({ active }: { active?: 'home' | 'labs' }) {
   return (
@@ -16,6 +17,7 @@ export function Topbar({ active }: { active?: 'home' | 'labs' }) {
         <a href={BOOK.repoUrl} target="_blank" rel="noopener noreferrer">
           GitHub ↗
         </a>
+        <SoundToggle />
       </nav>
     </header>
   );

@@ -2427,3 +2427,34 @@ kbd {
 }
 
 
+
+/* ── sound toggle (Effect-style synth cues) ─────────────────────────── */
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  padding: 0;
+  color: inherit;
+  opacity: 0.62;
+  border-radius: 1px;
+  transition: opacity 0.15s, background 0.15s, color 0.15s;
+}
+.sound-toggle:hover {
+  opacity: 1;
+  color: var(--ink, var(--text, currentColor));
+  background: rgba(255, 255, 255, 0.05);
+}
+.site-nav .sound-toggle {
+  width: 42px;
+  height: 100%;
+  border-left: 1px solid var(--border);
+  opacity: 0.6;
+}
+.topbar-icon-btn.sound-toggle {
+  width: 48px;
+  height: 48px;
+  opacity: 0.6;
+}

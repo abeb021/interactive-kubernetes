@@ -60,6 +60,16 @@ export function CodePanel({
   const currentStep = Math.max(0, Math.min(totalSteps, frameIndex));
   const hasFocus = frame.focus.length > 0;
   const visible = useMemo(() => frame.lines.slice(0, frame.reveal), [frame]);
+  const revealOrder = useMemo(() => {
+    const previous = currentStep > 0 ? frames[currentStep - 1] : null;
+    const previousLines = previous ? previous.lines.slice(0, previous.reveal) : null;
+    const order = new Map<number, number>();
+    visible.forEach((line, index) => {
+      const isNew = !previousLines || index >= previousLines.length || previousLines[index] !== line;
+      if (isNew) order.set(index, order.size);
+    });
+    return order;
+  }, [currentStep, frames, visible]);
   const cursorLineIndex = frame.cursor ? visible.findIndex((line) => line.includes(frame.cursor!)) : -1;
 
   const [copied, setCopied] = useState(false);
@@ -207,12 +217,14 @@ export function CodePanel({
             const focused =
               !hasFocus || frame.focus.some((needle) => needle && line.includes(needle)) || Boolean(cursorHere);
             const dim = hasFocus && !focused;
+            const newOrder = revealOrder.get(lineIndex);
+            const revealDelay = !reducedMotion && newOrder !== undefined ? Math.min(newOrder, 14) * 0.09 : 0;
 
             return (
               <motion.span
                 key={`${lineIndex}-${line}`}
                 layout={reducedMotion ? false : 'position'}
-                className={`code-line${focused && hasFocus ? ' is-focused' : ''}${dim ? ' is-dim' : ''}`}
+                className={`code-line${focused && hasFocus ? ' is-focused' : ''}${dim ? ' is-dim' : ''}${newOrder !== undefined ? ' is-new' : ''}`}
                 data-line={lineIndex + 1}
                 data-focused={focused && hasFocus ? 'true' : undefined}
                 initial={reducedMotion ? false : { opacity: 0, y: 10, filter: 'blur(4px)' }}
@@ -221,9 +233,9 @@ export function CodePanel({
                   reducedMotion
                     ? { duration: 0 }
                     : {
-                        opacity: { duration: 0.24, ease: 'easeOut' },
-                        y: { type: 'spring', visualDuration: 0.32, bounce: 0 },
-                        filter: { duration: 0.22, ease: 'easeOut' },
+                        opacity: { duration: 0.3, ease: 'easeOut', delay: revealDelay },
+                        y: { type: 'spring', visualDuration: 0.36, bounce: 0, delay: revealDelay },
+                        filter: { duration: 0.26, ease: 'easeOut', delay: revealDelay },
                         layout: { type: 'spring', visualDuration: 0.34, bounce: 0 },
                       }
                 }

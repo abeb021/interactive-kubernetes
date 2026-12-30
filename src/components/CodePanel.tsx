@@ -45,14 +45,6 @@ function buildFrames(scene: CodeScene): Frame[] {
   return frames;
 }
 
-let measureContext: CanvasRenderingContext2D | null = null;
-function measureCharWidth(font: string): number {
-  if (!measureContext) measureContext = document.createElement('canvas').getContext('2d');
-  if (!measureContext) return 8;
-  measureContext.font = font;
-  return measureContext.measureText('0000000000').width / 10;
-}
-
 export function CodePanel({
   scene,
   frameIndex,
@@ -85,38 +77,27 @@ export function CodePanel({
       return;
     }
     let lineIndex = -1;
-    let column = 0;
-    if (frame.cursor) {
-      lineIndex = visible.findIndex((line) => line.includes(frame.cursor!));
-      if (lineIndex >= 0) column = visible[lineIndex].indexOf(frame.cursor!) + frame.cursor!.length;
-    }
+    if (frame.cursor) lineIndex = visible.findIndex((line) => line.includes(frame.cursor!));
     if (lineIndex < 0) {
       const previous = frames[Math.max(0, currentStep - 1)];
       const previousVisible = previous.lines.slice(0, previous.reveal);
       const changed = visible.findIndex((line, index) => line !== previousVisible[index]);
-      if (changed >= 0) {
-        lineIndex = changed;
-        column = visible[changed].length;
-      } else {
+      if (changed >= 0) lineIndex = changed;
+      else {
         const focused = frame.focus.length
           ? visible.findIndex((line) => frame.focus.some((needle) => needle && line.includes(needle)))
           : -1;
         lineIndex = focused >= 0 ? focused : 0;
-        column = visible[lineIndex]?.length ?? 0;
       }
     }
     const lineEl = container.querySelector<HTMLElement>(`[data-line="${lineIndex + 1}"]`);
-    const textEl = lineEl?.querySelector<HTMLElement>('.code-text');
-    if (!lineEl || !textEl) {
+    if (!lineEl) {
       cursorEl.style.opacity = '0';
       return;
     }
     const containerRect = container.getBoundingClientRect();
     const lineRect = lineEl.getBoundingClientRect();
-    const textRect = textEl.getBoundingClientRect();
-    const style = getComputedStyle(textEl);
-    const ch = measureCharWidth(`${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`);
-    const x = textRect.left - containerRect.left + Math.max(0, column) * ch;
+    const x = lineRect.left - containerRect.left + 1;
     const y = lineRect.top - containerRect.top + lineRect.height * 0.14;
     const h = lineRect.height * 0.72;
     const prev = cursorPrev.current;
@@ -145,12 +126,6 @@ export function CodePanel({
     }
     cursorPrev.current = { x, y, h };
   }, [currentStep, frame, frames, reducedMotion, visible]);
-  useEffect(
-    () => () => {
-      if (timer.current) window.clearTimeout(timer.current);
-    },
-    [],
-  );
 
   const copy = async () => {
     try {
@@ -241,7 +216,7 @@ export function CodePanel({
                 data-line={lineIndex + 1}
                 data-focused={focused && hasFocus ? 'true' : undefined}
                 initial={reducedMotion ? false : { opacity: 0, y: 10, filter: 'blur(4px)' }}
-                animate={{ opacity: dim ? 0.3 : 1, y: 0, filter: 'blur(0px)' }}
+                animate={{ opacity: dim ? 0.52 : 1, y: 0, filter: 'blur(0px)' }}
                 transition={
                   reducedMotion
                     ? { duration: 0 }

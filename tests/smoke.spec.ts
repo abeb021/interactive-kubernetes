@@ -36,7 +36,7 @@ test.describe('interactive-kubernetes smoke', () => {
     );
 
     // No left-over loud chrome from the old design.
-    await expect(page.locator('.ring-badge')).toHaveCount(0);
+    await expect(page.locator('.ring-badge')).toBeVisible();
 
     await expectNoOverflow(page);
     await page.getByTestId('chapter-row-k8s-01-cluster').click();

@@ -8,6 +8,7 @@ import type { ProgressState } from '../hooks/useProgress';
 import { ProgressRing } from './ProgressRing';
 import { Topbar } from './Topbar';
 import WaveField from './WaveField';
+import { RingBadge } from './RingBadge';
 
 const ADJECTIVES = ['Short', 'Guided', 'Hands-on', 'Quiet', 'Practical'];
 
@@ -103,6 +104,7 @@ export function Home({
 
         <section className="home-hero" aria-label="Kubernetes study book">
           <WaveField accent="#4f8bff" />
+          <RingBadge />
         </section>
 
         <div className="home-strip">
